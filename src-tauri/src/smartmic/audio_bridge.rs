@@ -15,9 +15,8 @@ pub fn accumulate_pcm(buffer: &mut Vec<i16>, payload: &[u8]) -> bool {
 
     buffer.reserve(sample_count);
 
-    for chunk in payload.chunks_exact(2) {
-        let sample = i16::from_le_bytes([chunk[0], chunk[1]]);
-        buffer.push(sample);
+    for chunk in payload.as_chunks::<2>().0 {
+        buffer.push(i16::from_le_bytes(*chunk));
     }
 
     true
