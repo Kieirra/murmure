@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from '@/i18n';
+import { logWarn } from '@/components/lib/log';
 
 export const TrayMenuI18nListener = () => {
     const { t, i18n } = useTranslation();
@@ -11,7 +12,7 @@ export const TrayMenuI18nListener = () => {
             copyLastTranscript: t('Copy last transcript'),
             quit: t('Quit'),
         }).catch((error) => {
-            console.error('Failed to update tray menu labels:', error);
+            logWarn('Failed to update tray menu labels', error);
         });
     }, [t, i18n.language]);
 

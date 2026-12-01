@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 export interface NetworkInterface {
     name: string;
@@ -25,7 +26,7 @@ export const useBindAddress = ({ enabled, onChange }: UseBindAddressOptions) => 
             setBindAddress(value);
             setAvailableInterfaces(interfaces);
         } catch (error) {
-            console.error('Failed to load bind address:', error);
+            logWarn('Failed to load bind address', error);
         }
     }, []);
 
@@ -43,7 +44,7 @@ export const useBindAddress = ({ enabled, onChange }: UseBindAddressOptions) => 
                     await onChange();
                 }
             } catch (error) {
-                console.error('Failed to set Smart Mic bind address:', error);
+                logError('Failed to set Smart Mic bind address', error);
                 toast.error(t('Failed to save Smart Mic bind address'));
             }
         },

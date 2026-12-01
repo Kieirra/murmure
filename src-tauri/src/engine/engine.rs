@@ -210,7 +210,7 @@ impl ParakeetModel {
                     tokenized.push((variant, ids));
                 }
             }
-            if log::log_enabled!(log::Level::Debug) {
+            if log::log_enabled!(log::Level::Trace) {
                 let detail: Vec<(&str, Vec<&str>)> = tokenized
                     .iter()
                     .map(|(v, ids)| {
@@ -220,7 +220,7 @@ impl ParakeetModel {
                         )
                     })
                     .collect();
-                log::debug!("Boost word {:?} -> variants {:?}", word, detail);
+                log::trace!("Boost word {:?} -> variants {:?}", word, detail);
             }
             phrases.extend(tokenized.into_iter().map(|(_, ids)| ids));
         }

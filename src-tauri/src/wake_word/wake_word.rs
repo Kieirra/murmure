@@ -149,7 +149,7 @@ pub fn start_listener(app: &AppHandle) {
     }
 
     if entries.is_empty() {
-        warn!("No wake words configured, listener not started");
+        debug!("No wake words configured, listener not started");
         return;
     }
 
@@ -182,7 +182,7 @@ pub fn start_listener(app: &AppHandle) {
                     Ok(()) => "listener ended".to_string(),
                     Err(e) => e.to_string(),
                 };
-                info!("Wake word microphone unavailable, retrying: {}", reason);
+                warn!("Wake word microphone unavailable, retrying: {}", reason);
             }
             std::thread::park_timeout(retry_delay(failures));
         }
@@ -263,7 +263,7 @@ pub fn toggle_voice_mode(app: &AppHandle) {
                 let label = if next { "VOICE" } else { "MUTED" };
                 crate::overlay::overlay::flash_text_in_overlay(&app, label.to_string());
             }
-            Err(e) => warn!("Failed to toggle voice mode: {}", e),
+            Err(e) => error!("Failed to toggle voice mode: {}", e),
         }
         VOICE_MODE_TOGGLE_ACTIVE.store(false, Ordering::SeqCst);
     });
@@ -273,7 +273,6 @@ pub fn toggle_voice_mode(app: &AppHandle) {
 /// corresponding action. Returns `true` if a wake word was matched and acted upon.
 fn try_handle_wake_word(
     app: &AppHandle,
-    text: &str,
     normalized: &str,
     entries: &[WakeWordEntry],
     source: &str,
@@ -288,10 +287,7 @@ fn try_handle_wake_word(
         if matches_wake_word(normalized, &entry.word) {
             match entry.action {
                 WakeWordAction::Record(mode) if !is_recording => {
-                    info!(
-                        "Wake word detected ({}): \"{}\" -> mode {:?}",
-                        source, text, mode
-                    );
+                    debug!("Wake word detected ({}) -> mode {:?}", source, mode);
                     if mode == RecordingMode::Command
                         && crate::shortcuts::shortcuts::ensure_command_ready(app, true).is_err()
                     {
@@ -302,10 +298,7 @@ fn try_handle_wake_word(
                     return true;
                 }
                 WakeWordAction::RecordLlmMode(index) if !is_recording => {
-                    info!(
-                        "Wake word detected ({}): \"{}\" -> LLM mode {}",
-                        source, text, index
-                    );
+                    debug!("Wake word detected ({}) -> LLM mode {}", source, index);
                     if crate::shortcuts::shortcuts::ensure_llm_mode_ready(app, index, true).is_err()
                     {
                         return true;
@@ -321,19 +314,19 @@ fn try_handle_wake_word(
                 WakeWordAction::Cancel
                     if crate::shortcuts::shortcuts::has_cancellable_work(app) =>
                 {
-                    info!("Cancel wake word detected ({}): \"{}\"", source, text);
+                    debug!("Cancel wake word detected ({})", source);
                     let _ = app.emit("wake-word-detected", ());
                     trigger_cancel(app);
                     return true;
                 }
                 WakeWordAction::Validate if is_recording => {
-                    info!("Validate wake word detected ({}): \"{}\"", source, text);
+                    debug!("Validate wake word detected ({})", source);
                     let _ = app.emit("wake-word-detected", ());
                     trigger_validate(app);
                     return true;
                 }
                 WakeWordAction::Submit if is_recording => {
-                    info!("Submit wake word detected ({}): \"{}\"", source, text);
+                    debug!("Submit wake word detected ({})", source);
                     let _ = app.emit("wake-word-detected", ());
                     trigger_submit(app);
                     return true;
@@ -466,7 +459,7 @@ fn listener_loop(
                         text,
                         normalized
                     );
-                    try_handle_wake_word(app, &text, &normalized, entries, "segment");
+                    try_handle_wake_word(app, &normalized, entries, "segment");
                 }
             }
             Ok(AudioMessage::Heartbeat) => {
@@ -521,7 +514,7 @@ fn listener_loop(
                                 text,
                                 normalized
                             );
-                            if try_handle_wake_word(app, &text, &normalized, entries, "early") {
+                            if try_handle_wake_word(app, &normalized, entries, "early") {
                                 // Wake word detected early, drain pending
                                 // segments to avoid duplicate triggers
                                 while rx.try_recv().is_ok() {}
@@ -834,7 +827,7 @@ fn trigger_recording(app: &AppHandle, mode: RecordingMode) {
     let mut src = recording_state().source.lock();
     *src = source;
 
-    info!("Recording triggered by wake word (mode: {:?})", mode);
+    debug!("Recording triggered by wake word (mode: {:?})", mode);
 }
 
 fn trigger_validate(app: &AppHandle) {
@@ -875,17 +868,17 @@ fn trigger_submit(app: &AppHandle) {
     // Submit presses Enter only after transcription succeeded
     if path.is_some() {
         match crate::audio::simulate_enter_key(app) {
-            Ok(()) => info!("Submit wake word auto-enter handler completed"),
+            Ok(()) => debug!("Submit wake word auto-enter handler completed"),
             Err(e) => error!("Failed to simulate Enter key: {}", e),
         }
     } else {
-        warn!("Submit wake word: no transcription produced, skipping Enter");
+        debug!("Submit wake word: no transcription produced, skipping Enter");
     }
 }
 
 fn trigger_cancel(app: &AppHandle) {
     crate::shortcuts::shortcuts::force_cancel_recording(app);
-    info!("Recording cancelled by cancel wake word");
+    debug!("Recording cancelled by cancel wake word");
 }
 
 fn get_device(app: &AppHandle, failures: u32) -> anyhow::Result<cpal::Device> {

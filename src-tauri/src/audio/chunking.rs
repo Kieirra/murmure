@@ -6,7 +6,7 @@ use crate::formatting_rules::highlighter::{
     apply_formatting_with_highlights_and_original, HighlightRange,
 };
 use crate::wake_word::wake_word::normalize_text;
-use log::{debug, error};
+use log::{debug, error, warn};
 use parking_lot::Mutex as PlMutex;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -235,7 +235,7 @@ fn load_formatting_settings(app: &AppHandle) -> formatting_rules::FormattingSett
     match formatting_rules::load(app) {
         Ok(s) => s,
         Err(e) => {
-            error!("Chunk freeze: failed to load formatting settings: {}", e);
+            warn!("Chunk freeze: failed to load formatting settings: {}", e);
             formatting_rules::FormattingSettings::default()
         }
     }

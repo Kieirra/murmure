@@ -1,7 +1,7 @@
 use super::types::{PairedDevice, ServerMessage, SmartMicState};
 use anyhow::{Context, Result};
 use chrono::Utc;
-use log::{debug, info};
+use log::{debug, warn};
 use tauri_plugin_store::StoreExt;
 
 /// Generate a new UUID v4 token
@@ -32,10 +32,7 @@ pub fn validate_token(state: &SmartMicState, app: &tauri::AppHandle, token: &str
         if let Ok(created) = chrono::DateTime::parse_from_rfc3339(&device.created_at) {
             let elapsed = Utc::now().signed_duration_since(created);
             if elapsed > chrono::TimeDelta::hours(ttl_hours as i64) {
-                debug!(
-                    "Token expired for device '{}' (TTL: {}h)",
-                    device.name, ttl_hours
-                );
+                debug!("Token expired for a paired device (TTL: {}h)", ttl_hours);
                 let _ = remove_paired_device(state, app, token);
                 return false;
             }
@@ -106,7 +103,7 @@ pub fn load_paired_devices(app: &tauri::AppHandle) -> Result<Vec<PairedDevice>> 
         Some(value) => {
             let devices: Vec<PairedDevice> = serde_json::from_value(value)
                 .context("Failed to parse paired devices from store")?;
-            info!("Loaded {} paired SmartMic device(s)", devices.len());
+            debug!("Loaded {} paired SmartMic device(s)", devices.len());
             Ok(devices)
         }
         None => Ok(Vec::new()),
@@ -153,7 +150,7 @@ pub fn reset_all_tokens(state: &SmartMicState, app: &tauri::AppHandle) -> Result
         save_paired_devices(app, &devices)?;
     }
 
-    info!("SmartMic tokens reset - all devices revoked");
+    debug!("SmartMic tokens reset - all devices revoked");
     Ok(())
 }
 
@@ -166,7 +163,7 @@ pub fn prepare_smartmic_state(state: &SmartMicState, app: &tauri::AppHandle) -> 
             *paired = devices;
         }
         Err(e) => {
-            info!("No paired devices loaded: {}", e);
+            warn!("No paired devices loaded: {}", e);
         }
     }
 

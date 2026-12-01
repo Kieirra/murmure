@@ -19,6 +19,7 @@ import { InfoIcon, Trash2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 import { useTranslation } from '@/i18n';
 import { HistoryEmptyState } from './history-empty-state/history-empty-state';
+import { logError } from '@/components/lib/log';
 
 export const History = () => {
     const { history } = useHistoryState();
@@ -30,7 +31,7 @@ export const History = () => {
             toast.info(t('History cleared'));
         } catch (error) {
             toast.error(t('Failed to clear history'));
-            console.error('Clear history error:', error);
+            logError('Failed to clear history', error);
         }
     };
 
@@ -100,7 +101,8 @@ export const History = () => {
                                     toast.info(t('Copied to clipboard'), {
                                         autoClose: 1500,
                                     });
-                                } catch {
+                                } catch (error) {
+                                    logError('Failed to copy a history entry', error);
                                     toast.error(t('Failed to copy'));
                                 }
                             }}

@@ -246,7 +246,7 @@ fn serve_resource(
             }
         },
         _ => {
-            log::error!("Resource not found: {}", relative_path);
+            log::debug!("Resource not found: {}", relative_path);
             (StatusCode::NOT_FOUND, "Not found").into_response()
         }
     }

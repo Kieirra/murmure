@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 
 use hound::{WavSpec, WavWriter};
-use log::warn;
+use log::{info, warn};
 use rubato::audioadapter_buffers::direct::InterleavedSlice;
 use rubato::{
     calculate_cutoff, Async, FixedAsync, Resampler, SincInterpolationParameters,
@@ -111,7 +111,7 @@ pub fn cleanup_recordings(app: &tauri::AppHandle) -> Result<()> {
                 warn!("Failed to delete old recording {}: {}", path.display(), e);
             }
         }
-        log::info!(
+        log::debug!(
             "Last {} recordings kept for debugging in {}",
             KEPT_RECORDINGS,
             recordings_dir.display()
@@ -133,7 +133,7 @@ pub fn cleanup_recordings(app: &tauri::AppHandle) -> Result<()> {
             }
         }
     }
-    log::info!("Temporary audio files successfully cleaned up");
+    log::debug!("Temporary audio files successfully cleaned up");
 
     Ok(())
 }
@@ -176,6 +176,33 @@ pub(crate) fn read_wav_mono_native(wav_path: &Path) -> Result<(Vec<f32>, u32)> {
         .collect();
 
     Ok((samples_f32, spec.sample_rate))
+}
+
+pub(crate) fn wav_duration_secs(path: &Path) -> f64 {
+    match hound::WavReader::open(path) {
+        Ok(reader) => match reader.spec().sample_rate {
+            0 => 0.0,
+            rate => reader.duration() as f64 / rate as f64,
+        },
+        Err(_) => 0.0,
+    }
+}
+
+pub(crate) fn log_dictation_done(
+    mode: &str,
+    trigger: &str,
+    audio_secs: f64,
+    started: std::time::Instant,
+    status: &str,
+) {
+    info!(
+        "Dictation done: mode={} trigger={} audio={:.1}s processing={}ms status={}",
+        mode,
+        trigger,
+        audio_secs,
+        started.elapsed().as_millis(),
+        status
+    );
 }
 
 pub fn rms(samples: &[f32]) -> f32 {
@@ -340,5 +367,43 @@ mod tests {
         assert!(names
             .iter()
             .all(|n| n.starts_with("murmure-") && n.ends_with(".wav")));
+    }
+
+    #[test]
+    fn should_return_audio_duration_when_wav_file_is_readable() {
+        let path = std::env::temp_dir().join(format!(
+            "murmure-wav-duration-{}-{:?}.wav",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let spec = WavSpec {
+            channels: 1,
+            sample_rate: 16000,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut writer = WavWriter::create(&path, spec).expect("create the test WAV file");
+        for _ in 0..24000 {
+            writer.write_sample(0i16).expect("write a test sample");
+        }
+        writer.finalize().expect("finalize the test WAV file");
+
+        let duration = wav_duration_secs(&path);
+
+        assert!((duration - 1.5).abs() < f64::EPSILON);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn should_return_zero_when_wav_file_is_missing() {
+        let path = std::env::temp_dir().join(format!(
+            "murmure-wav-duration-missing-{}-{:?}.wav",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+
+        let duration = wav_duration_secs(&path);
+
+        assert_eq!(duration, 0.0);
     }
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError } from '@/components/lib/log';
 
 export type PasteMethod = 'ctrl_v' | 'ctrl_shift_v' | 'direct';
 
@@ -23,7 +24,8 @@ export const usePasteMethodState = () => {
         pasteMethod,
         setPasteMethod: (method: PasteMethod) => {
             setPasteMethod(method);
-            invoke('set_paste_method', { method }).catch(() => {
+            invoke('set_paste_method', { method }).catch((error: unknown) => {
+                logError('Failed to save paste method', error);
                 toast.error(t('Failed to save paste method'));
             });
         },

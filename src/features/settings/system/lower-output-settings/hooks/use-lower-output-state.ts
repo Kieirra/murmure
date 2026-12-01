@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError } from '@/components/lib/log';
 
 export const useLowerOutputState = () => {
     const [lowerOutput, setLowerOutput] = useState<boolean>(false);
     const [volumePercent, setVolumePercent] = useState<number>(50);
     const [unsupportedReason, setUnsupportedReason] = useState<string | null>(null);
     const { t } = useTranslation();
-    const showSaveError = () => toast.error(t('Failed to save audio setting'));
+    const showSaveError = (error: unknown) => {
+        logError('Failed to save audio setting', error);
+        toast.error(t('Failed to save audio setting'));
+    };
 
     useEffect(() => {
         invoke<AppSettings>('get_all_settings').then((settings) => {
@@ -27,8 +31,8 @@ export const useLowerOutputState = () => {
 
     const handleToggle = (enabled: boolean) => {
         setLowerOutput(enabled);
-        invoke('set_lower_output_while_recording', { enabled }).catch(() => {
-            showSaveError();
+        invoke('set_lower_output_while_recording', { enabled }).catch((error: unknown) => {
+            showSaveError(error);
             setLowerOutput(!enabled);
         });
     };

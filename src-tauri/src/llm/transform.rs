@@ -72,7 +72,7 @@ pub fn transform_selection_with_mode(app: &AppHandle, index: usize) {
 
     let settings = crate::llm::helpers::load_llm_connect_settings(app);
     let Some(llm_mode) = settings.modes.get(index) else {
-        warn!("Transform: mode {} missing", index + 1);
+        debug!("Transform: mode {} missing", index + 1);
         end_transform(app);
         hide_overlay_after_transform(app);
         return;
@@ -107,11 +107,11 @@ pub fn transform_selection_with_mode(app: &AppHandle, index: usize) {
                 Some(prompt_name)
             });
             if let Err(e) = crate::history::add_transcription(app, text) {
-                error!("Transform: failed to save to history: {}", e);
+                warn!("Transform: failed to save to history: {}", e);
             }
         }
         Err(e) => {
-            warn!("Transform: LLM processing failed: {}", e);
+            error!("Transform: LLM processing failed: {}", e);
             let _ = app.emit("llm-error", e);
             crate::overlay::overlay::hide_overlay_after_error(app);
         }

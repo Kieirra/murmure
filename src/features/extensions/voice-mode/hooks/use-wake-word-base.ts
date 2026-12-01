@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/i18n';
 import { toast } from 'react-toastify';
+import { logWarn } from '@/components/lib/log';
 
 interface UseWakeWordBaseOptions {
     getCommand: string;
@@ -36,7 +37,7 @@ export const useWakeWordBase = ({
                     savedWord.current = val;
                 }
             })
-            .catch((err) => console.error(`Failed to load wake word (${getCommand}):`, err));
+            .catch((err) => logWarn(`Failed to load wake word (${getCommand})`, err));
     }, [getCommand, defaultWord]);
 
     useEffect(() => {

@@ -6,7 +6,7 @@ use crate::shortcuts::types::{
     recording_state, ActivationMode, KeyEventType, RecordingSource, ShortcutAction,
     ShortcutRegistry, ShortcutState,
 };
-use log::{debug, info, warn};
+use log::debug;
 use parking_lot::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -35,11 +35,11 @@ pub(crate) fn ensure_llm_mode_ready(app: &AppHandle, index: usize, notify: bool)
     let settings = crate::llm::helpers::load_llm_connect_settings(app);
     match (settings.onboarding_completed, settings.enabled) {
         (false, _) => {
-            warn!("LLM Connect disabled: llm-mode {} ignored", index + 1);
+            debug!("LLM Connect disabled: llm-mode {} ignored", index + 1);
             return Err(());
         }
         (true, false) => {
-            warn!("LLM Connect turned off: llm-mode {} ignored", index + 1);
+            debug!("LLM Connect turned off: llm-mode {} ignored", index + 1);
             if notify {
                 notify_overlay_error(app, "llm-connect-disabled");
             }
@@ -53,7 +53,7 @@ pub(crate) fn ensure_llm_mode_ready(app: &AppHandle, index: usize, notify: bool)
         .is_none_or(|m| m.prompt.trim().is_empty())
     {
         if notify {
-            warn!(
+            debug!(
                 "LLM mode {} not configured, emitting llm-mode-not-configured",
                 index + 1
             );
@@ -75,18 +75,18 @@ pub(crate) fn ensure_command_ready(app: &AppHandle, notify: bool) -> Result<(), 
         settings.command.model.trim().is_empty(),
     ) {
         (false, _, _) => {
-            warn!("Command mode not configured, recording ignored");
+            debug!("Command mode not configured, recording ignored");
             Err(())
         }
         (true, false, _) => {
-            warn!("Command mode turned off, recording ignored");
+            debug!("Command mode turned off, recording ignored");
             if notify {
                 notify_overlay_error(app, "command-disabled");
             }
             Err(())
         }
         (true, true, true) => {
-            warn!("Command mode has no model, recording ignored");
+            debug!("Command mode has no model, recording ignored");
             if notify {
                 notify_overlay_error(app, "command-not-configured");
             }
@@ -196,7 +196,7 @@ pub(crate) fn spawn_paste_last_transcript(app: &AppHandle) {
     let transcript = match crate::history::get_last_transcription(app) {
         Ok(transcript) => transcript,
         Err(e) => {
-            warn!("Paste last transcript: no transcript available ({})", e);
+            debug!("Paste last transcript: no transcript available ({})", e);
             return;
         }
     };
@@ -289,7 +289,7 @@ pub(crate) fn toggle_recording_action<F>(
         finish_stop(app);
     } else if *recording_source == RecordingSource::None {
         if within_cooldown(&recording_state().last_toggle_stop) {
-            info!("ToggleToTalk start ignored (cooldown after stop)");
+            debug!("ToggleToTalk start ignored (cooldown after stop)");
             return;
         }
         shortcut_state.set_toggled(true);
@@ -312,7 +312,7 @@ fn start_recording<F>(
     // ~100ms CPAL init and doesn't queue up auto-repeat events.
     std::thread::spawn(move || {
         start_fn();
-        info!("Started {:?} recording", target);
+        debug!("Started {:?} recording", target);
     });
 }
 
@@ -326,7 +326,7 @@ fn finish_stop(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         let _ = crate::audio::stop_recording(&app);
-        info!("Stopped recording");
+        debug!("Stopped recording");
     });
 }
 

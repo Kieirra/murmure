@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 export interface PairedDevice {
     token: string;
@@ -23,7 +24,7 @@ export const usePairedDevices = ({ enabled }: UsePairedDevicesOptions) => {
             const list = await invoke<PairedDevice[]>('get_paired_devices');
             setDevices(list);
         } catch (error) {
-            console.error('Failed to load paired devices:', error);
+            logWarn('Failed to load paired devices', error);
         }
     }, []);
 
@@ -39,7 +40,7 @@ export const usePairedDevices = ({ enabled }: UsePairedDevicesOptions) => {
                 await invoke('remove_paired_device', { token });
                 await refresh();
             } catch (error) {
-                console.error('Failed to remove paired device:', error);
+                logError('Failed to remove paired device', error);
                 toast.error(t('Failed to remove device'));
             }
         },
@@ -51,7 +52,7 @@ export const usePairedDevices = ({ enabled }: UsePairedDevicesOptions) => {
             await invoke('reset_smartmic_tokens');
             await refresh();
         } catch (error) {
-            console.error('Failed to reset SmartMic tokens:', error);
+            logError('Failed to reset SmartMic tokens', error);
             toast.error(t('Failed to reset QR code'));
         }
     }, [refresh, t]);

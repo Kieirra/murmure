@@ -153,7 +153,6 @@ export const StepModel = ({
             }
             setSelectedModel(modelId);
         } catch (error: unknown) {
-            console.error('Failed to download model', error);
             const errorMessage = error instanceof Error ? error.message : String(error);
             setError(errorMessage || t('Failed to download model. Please check your connection and try again.'));
         } finally {

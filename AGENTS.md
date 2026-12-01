@@ -38,22 +38,24 @@ This is your rulebook. Adhere to it strictly when reviewing or generating code.
 
 ### 4.1. Frontend (React + TypeScript)
 
-| Rule                     | Guideline                                                             | Source Link in GUIDELINES.md                                                            |
-| ------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **Files & Folders**      | Must be in `kebab-case`. (e.g., `history-item.tsx`)                   | [1.1 Files and Folders](GUIDELINES.md#11-files-and-folders)                             |
-| **Components & Hooks**   | Components in `PascalCase`, Hooks in `camelCase` prefixed with `use`. | [1.2 Component and Hook Naming](GUIDELINES.md#12-component-and-hook-naming)             |
-| **Types vs. Interfaces** | **Prefer `interface`** for object shapes. Do not prefix with `I`.     | [1.3 Interfaces and Types](GUIDELINES.md#13-interfaces-and-types)                       |
-| **File Structure**       | Use the **feature-first** structure as defined in the guidelines.     | [2.1 Feature-First Project Structure](GUIDELINES.md#21-feature-first-project-structure) |
-| **Type Safety**          | The use of `any` is **strictly forbidden**.                           | [4.2 Avoid any; Prefer unknown](GUIDELINES.md#42-avoid-any-prefer-unknown)              |
-| **Conditionals**         | Conditions must be explicit (e.g., `if (items.length > 0)`).          | [4.3 Explicit Conditions](GUIDELINES.md#43-explicit-conditions)                         |
+| Rule                     | Guideline                                                                            | Source Link in GUIDELINES.md                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| **Files & Folders**      | Must be in `kebab-case`. (e.g., `history-item.tsx`)                                  | [1.1 Files and Folders](GUIDELINES.md#11-files-and-folders)                             |
+| **Components & Hooks**   | Components in `PascalCase`, Hooks in `camelCase` prefixed with `use`.                | [1.2 Component and Hook Naming](GUIDELINES.md#12-component-and-hook-naming)             |
+| **Types vs. Interfaces** | **Prefer `interface`** for object shapes. Do not prefix with `I`.                    | [1.3 Interfaces and Types](GUIDELINES.md#13-interfaces-and-types)                       |
+| **File Structure**       | Use the **feature-first** structure as defined in the guidelines.                    | [2.1 Feature-First Project Structure](GUIDELINES.md#21-feature-first-project-structure) |
+| **Type Safety**          | The use of `any` is **strictly forbidden**.                                          | [4.2 Avoid any; Prefer unknown](GUIDELINES.md#42-avoid-any-prefer-unknown)              |
+| **Conditionals**         | Conditions must be explicit (e.g., `if (items.length > 0)`).                         | [4.3 Explicit Conditions](GUIDELINES.md#43-explicit-conditions)                         |
+| **Logging**              | Never use `console.*`. Use `logError` or `logWarn` from `src/components/lib/log.ts`. | [5. Logging](GUIDELINES.md#5-logging)                                                   |
 
 ### 4.2. Backend (Rust + Tauri)
 
-| Rule               | Guideline                                                                                          | Source Link in GUIDELINES.md                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Error Handling** | Fallible functions **must** return a `Result<T, E>`. `panic!` is forbidden for recoverable errors. | [3.1 Use Result<T, E>](GUIDELINES.md#31-use-resultt-e-for-all-fallible-operations)          |
-| **Control Flow**   | **Prefer `match` expressions** over complex `if/else if` chains.                                   | [5.1 Prefer match for Pattern Matching](GUIDELINES.md#51-prefer-match-for-pattern-matching) |
-| **Tooling**        | Code must be formatted with `rustfmt` and pass all `Clippy` lints.                                 | [4.1 Clippy and rustfmt](GUIDELINES.md#41-clippy-and-rustfmt)                               |
+| Rule               | Guideline                                                                                                  | Source Link in GUIDELINES.md                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Error Handling** | Fallible functions **must** return a `Result<T, E>`. `panic!` is forbidden for recoverable errors.         | [3.1 Use Result<T, E>](GUIDELINES.md#31-use-resultt-e-for-all-fallible-operations)          |
+| **Control Flow**   | **Prefer `match` expressions** over complex `if/else if` chains.                                           | [5.1 Prefer match for Pattern Matching](GUIDELINES.md#51-prefer-match-for-pattern-matching) |
+| **Tooling**        | Code must be formatted with `rustfmt` and pass all `Clippy` lints.                                         | [4.1 Clippy and rustfmt](GUIDELINES.md#41-clippy-and-rustfmt)                               |
+| **Logging**        | Pick the level with the decision tree. User data only in `trace!`. Log an error once, where it is handled. | [6. Logging](GUIDELINES.md#6-logging)                                                       |
 
 ## 5. Red Lines (Absolute Prohibitions)
 

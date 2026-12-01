@@ -8,6 +8,7 @@ import { FileAudio, FolderOpen } from 'lucide-react';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError } from '@/components/lib/log';
 
 export const KeepRecordingsSettings = () => {
     const { keepRecordings, setKeepRecordings } = useKeepRecordingsState();
@@ -18,7 +19,7 @@ export const KeepRecordingsSettings = () => {
             const recordingsDir = await invoke<string>('get_recordings_dir');
             await revealItemInDir(recordingsDir);
         } catch (error) {
-            console.error('Failed to open recordings folder:', error);
+            logError('Failed to open recordings folder', error);
             toast.error(t('Failed to open recordings folder'));
         }
     };

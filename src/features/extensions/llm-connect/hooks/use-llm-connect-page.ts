@@ -49,9 +49,7 @@ export const useLLMConnectPage = (extension: LLMExtension) => {
 
     const handleTestRemoteConnection = async (url: string) => {
         const modelCount = await testRemoteConnection(url);
-        await fetchRemoteModels(url).catch((error) => {
-            console.error('Failed to fetch remote models:', error);
-        });
+        await fetchRemoteModels(url).catch(() => {});
         return modelCount;
     };
 

@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useState, useEffect, useRef } from 'react';
+import { logError, logWarn } from '@/components/lib/log';
 
 export type LLMProvider = 'local' | 'remote';
 
@@ -99,7 +100,7 @@ export const useLLMConnect = () => {
 
             await Promise.all([localPromise, remotePromise]);
         } catch (error) {
-            console.error('Failed to load LLM Connect settings:', error);
+            logWarn('Failed to load LLM Connect settings', error);
             setIsSettingsLoaded(true);
         }
     };
@@ -113,7 +114,7 @@ export const useLLMConnect = () => {
             settingsRef.current = newSettings;
             setSettings(newSettings);
         } catch (error) {
-            console.error('Failed to save LLM Connect settings:', error);
+            logError('Failed to save LLM Connect settings', error);
             throw error;
         }
     };
@@ -129,7 +130,7 @@ export const useLLMConnect = () => {
             setConnectionStatus(result ? 'connected' : 'error');
             return result;
         } catch (error) {
-            console.error('Connection test failed:', error);
+            logError('Connection test failed', error);
             setConnectionStatus('error');
             return false;
         }
@@ -144,7 +145,7 @@ export const useLLMConnect = () => {
             setRemoteConnectionStatus('connected');
             return modelCount;
         } catch (error) {
-            console.error('Remote connection test failed:', error);
+            logError('Remote connection test failed', error);
             setRemoteConnectionStatus('error');
             setRemoteModels([]);
             throw error;
@@ -161,7 +162,7 @@ export const useLLMConnect = () => {
             setRemoteConnectionStatus('connected');
             return fetchedModels;
         } catch (error) {
-            console.error('Failed to fetch remote models:', error);
+            logError('Failed to fetch remote models', error);
             setRemoteConnectionStatus('error');
             setRemoteModels([]);
             throw error;
@@ -174,7 +175,7 @@ export const useLLMConnect = () => {
         try {
             await invoke('store_remote_api_key', { apiKey });
         } catch (error) {
-            console.error('Failed to store remote API key:', error);
+            logError('Failed to store remote API key', error);
             throw error;
         }
     };
@@ -189,7 +190,7 @@ export const useLLMConnect = () => {
             setConnectionStatus('connected');
             return fetchedModels;
         } catch (error) {
-            console.error('Failed to fetch models:', error);
+            logError('Failed to fetch models', error);
             setConnectionStatus('error');
             setModels([]);
             throw error;
@@ -205,7 +206,7 @@ export const useLLMConnect = () => {
                 model,
             });
         } catch (error) {
-            console.error('Failed to pull model:', error);
+            logError('Failed to pull model', error);
             throw error;
         }
     };

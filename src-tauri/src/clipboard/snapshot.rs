@@ -1,4 +1,6 @@
-use log::{debug, warn};
+use log::debug;
+#[cfg(target_os = "linux")]
+use log::warn;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 const MAX_SNAPSHOT_BYTES: usize = 128 * 1024 * 1024;
@@ -51,11 +53,10 @@ impl ClipboardSnapshot {
     pub(crate) fn restore(self, app_handle: &tauri::AppHandle) -> Result<(), String> {
         match self {
             Self::Text(text) => super::clipboard::write_clipboard(&text, app_handle),
-            Self::Image(image) => app_handle.clipboard().write_image(&image).map_err(|e| {
-                let message = format!("Failed to restore clipboard image: {}", e);
-                warn!("{}", message);
-                message
-            }),
+            Self::Image(image) => app_handle
+                .clipboard()
+                .write_image(&image)
+                .map_err(|e| format!("Failed to restore clipboard image: {}", e)),
             #[cfg(target_os = "linux")]
             Self::WaylandRaw { mime, bytes } => {
                 super::clipboard::wl_copy_bytes(&bytes, Some(&mime))
@@ -77,7 +78,13 @@ fn capture_wayland_image() -> Option<ClipboardSnapshot> {
     let mime = pick_image_mime(&types)?.to_string();
     let bytes = match super::clipboard::wl_paste_bytes(&mime) {
         Ok(bytes) => bytes,
-        Err(_) => return Some(ClipboardSnapshot::Text(String::new())),
+        Err(e) => {
+            warn!(
+                "wl-paste failed for {}, clipboard image not preserved: {}",
+                mime, e
+            );
+            return Some(ClipboardSnapshot::Text(String::new()));
+        }
     };
 
     match is_within_snapshot_limit(bytes.len()) {

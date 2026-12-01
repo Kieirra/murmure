@@ -7,7 +7,7 @@ use crate::formatting_rules;
 use crate::formatting_rules::highlighter::{
     apply_formatting_with_highlights_and_original, HighlightRange,
 };
-use log::{debug, error, warn};
+use log::{debug, warn};
 use parking_lot::Mutex;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -81,7 +81,7 @@ pub fn start_streaming(app: &AppHandle, audio_state: &AudioState, sample_rate: u
             debug!("Streaming thread started");
         }
         Err(e) => {
-            error!("Failed to spawn streaming thread: {}", e);
+            warn!("Failed to spawn streaming thread: {}", e);
         }
     }
 }

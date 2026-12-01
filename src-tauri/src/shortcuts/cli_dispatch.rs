@@ -1,4 +1,4 @@
-use log::warn;
+use log::error;
 use tauri::{AppHandle, Manager};
 
 use crate::audio::record_audio;
@@ -41,10 +41,10 @@ pub fn dispatch(app: &AppHandle, cmd: &CliCommand) {
             crate::llm::spawn_transform_selection(app, index);
         }
         CliCommand::Import { .. } => {
-            warn!("cli_dispatch::dispatch called with Import; handled separately");
+            error!("cli_dispatch::dispatch called with Import; handled separately");
         }
         CliCommand::Transcribe { .. } => {
-            warn!("cli_dispatch::dispatch called with Transcribe; handled separately");
+            error!("cli_dispatch::dispatch called with Transcribe; handled separately");
         }
     }
 }

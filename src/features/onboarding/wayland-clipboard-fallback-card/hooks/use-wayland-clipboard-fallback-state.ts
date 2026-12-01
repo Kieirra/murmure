@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { AppSettings } from '@/features/settings/settings.types';
 import { useHistoryState } from '@/features/home/history/hooks/use-history-state';
+import { logError, logWarn } from '@/components/lib/log';
 
 interface UseWaylandClipboardFallbackStateResult {
     shouldDisplay: boolean;
@@ -22,7 +23,7 @@ export const useWaylandClipboardFallbackState = (isWayland: boolean): UseWayland
                 setIsCopyToClipboardEnabled(settings.copy_to_clipboard);
             })
             .catch((error) => {
-                console.error('Failed to load Wayland clipboard fallback dismissed flag:', error);
+                logWarn('Failed to load Wayland clipboard fallback dismissed flag', error);
             });
     }, [isWayland]);
 
@@ -31,7 +32,7 @@ export const useWaylandClipboardFallbackState = (isWayland: boolean): UseWayland
         try {
             await invoke('dismiss_wayland_clipboard_fallback');
         } catch (error) {
-            console.error('Failed to persist Wayland clipboard fallback dismissed flag:', error);
+            logError('Failed to persist Wayland clipboard fallback dismissed flag', error);
             setDismissed(false);
         }
     };

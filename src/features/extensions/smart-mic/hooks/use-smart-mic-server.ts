@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useSmartMicServer = () => {
     const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -14,7 +15,7 @@ export const useSmartMicServer = () => {
             const dataUri = await invoke<string>('get_smartmic_qr_code');
             setQrCodeDataUri(dataUri);
         } catch (error) {
-            console.error('Failed to load Smart Mic QR code:', error);
+            logWarn('Failed to load Smart Mic QR code', error);
         }
     }, []);
 
@@ -29,7 +30,7 @@ export const useSmartMicServer = () => {
             }
             return enabledValue;
         } catch (error) {
-            console.error('Failed to load Smart Mic server state:', error);
+            logWarn('Failed to load Smart Mic server state', error);
             return null;
         }
     }, [loadQrCode]);
@@ -44,7 +45,7 @@ export const useSmartMicServer = () => {
             await invoke('start_smartmic_server');
             await loadQrCode();
         } catch (error) {
-            console.error('Failed to restart Smart Mic server:', error);
+            logError('Failed to restart Smart Mic server', error);
             toast.error(t('Failed to restart Smart Mic server'));
         }
     }, [loadQrCode, t]);
@@ -73,7 +74,7 @@ export const useSmartMicServer = () => {
                     setQrCodeDataUri('');
                 }
             } catch (error) {
-                console.error('Failed to toggle Smart Mic:', error);
+                logError('Failed to toggle Smart Mic', error);
                 toast.error(t('Failed to toggle Smart Mic'));
                 await invoke('set_smartmic_enabled', { enabled: false });
                 setEnabled(false);
@@ -96,7 +97,7 @@ export const useSmartMicServer = () => {
                     await restart();
                 }
             } catch (error) {
-                console.error('Failed to set Smart Mic port:', error);
+                logError('Failed to set Smart Mic port', error);
                 toast.error(t('Failed to save Smart Mic port'));
             }
         },

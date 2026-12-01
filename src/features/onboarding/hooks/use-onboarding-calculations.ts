@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { OnboardingState } from './use-onboarding-state';
 import { isOnboardingCompleted } from '../onboarding.helpers';
+import { logError } from '@/components/lib/log';
 
 export const useOnboardingCalculations = (state: OnboardingState, refresh: () => void) => {
     const doneCount =
@@ -13,7 +14,7 @@ export const useOnboardingCalculations = (state: OnboardingState, refresh: () =>
             await invoke('set_onboarding_congrats_dismissed');
             refresh();
         } catch (error) {
-            console.error('Failed to dismiss congrats:', error);
+            logError('Failed to dismiss congrats', error);
         }
     };
 
@@ -27,7 +28,7 @@ export const useOnboardingCalculations = (state: OnboardingState, refresh: () =>
             ]);
             refresh();
         } catch (error) {
-            console.error('Failed to complete onboarding:', error);
+            logError('Failed to complete onboarding', error);
         }
     };
 

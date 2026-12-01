@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { logWarn } from '@/components/lib/log';
 
 export type LinuxSessionType = 'wayland' | 'x11' | 'unknown';
 
@@ -39,7 +40,7 @@ export const useLinuxSessionType = () => {
                     setSessionType(value);
                 }
             })
-            .catch((err) => console.error('Failed to get Linux session type:', err));
+            .catch((err) => logWarn('Failed to get Linux session type', err));
     }, []);
 
     return sessionType;
@@ -62,7 +63,7 @@ export const useLinuxDistroInfo = () => {
                 const os_name = typeof value.os_name === 'string' && value.os_name.length > 0 ? value.os_name : null;
                 setInfo({ os_name, desktop_env });
             })
-            .catch((err) => console.error('Failed to get Linux distro info:', err));
+            .catch((err) => logWarn('Failed to get Linux distro info', err));
     }, []);
 
     return info;

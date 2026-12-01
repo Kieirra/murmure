@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError } from '@/components/lib/log';
 
 export const useDockSettingsState = () => {
     const [showInDock, setShowInDock] = useState(true);
@@ -19,7 +20,7 @@ export const useDockSettingsState = () => {
             await invoke('set_show_in_dock', { show });
             setShowInDock(show);
         } catch (error) {
-            console.error('Failed to set dock visibility:', error);
+            logError('Failed to set dock visibility', error);
             toast.error(t('Failed to save dock setting'));
         }
     };

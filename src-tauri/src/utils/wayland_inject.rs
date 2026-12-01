@@ -8,7 +8,7 @@ use input_linux::{
     EventKind, EventTime, InputId, Key, KeyEvent, KeyState, LedKind, MiscKind, RelativeAxis,
     SynchronizeEvent, UInputHandle,
 };
-use log::{debug, info, warn};
+use log::{debug, warn};
 use std::fs::{File, OpenOptions};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -118,7 +118,7 @@ pub fn init() -> Result<(), String> {
         .map_err(|e| format!("uinput mutex poisoned: {}", e))?;
 
     if guard.is_some() {
-        info!("wayland_inject: already initialised");
+        debug!("wayland_inject: already initialised");
         return Ok(());
     }
 
@@ -130,7 +130,7 @@ pub fn init() -> Result<(), String> {
         )
     })?;
 
-    info!("wayland_inject: /dev/uinput virtual keyboard ready");
+    debug!("wayland_inject: /dev/uinput virtual keyboard ready");
     *guard = Some(handle);
     Ok(())
 }
@@ -149,11 +149,7 @@ where
         .as_ref()
         .ok_or_else(|| "wayland_inject: no uinput device (init failed)".to_string())?;
 
-    if let Err(e) = f(handle) {
-        warn!("wayland_inject::{} failed: {}", op, e);
-        return Err(format!("{}: {}", op, e));
-    }
-    Ok(())
+    f(handle).map_err(|e| format!("{}: {}", op, e))
 }
 
 // Holds the DEVICE mutex during ~80 ms of sleeps. Safe because every
@@ -312,7 +308,7 @@ pub fn shutdown() {
         if let Err(e) = handle.dev_destroy() {
             warn!("wayland_inject shutdown: dev_destroy failed: {}", e);
         } else {
-            info!("wayland_inject: virtual keyboard destroyed");
+            debug!("wayland_inject: virtual keyboard destroyed");
         }
     }
 }

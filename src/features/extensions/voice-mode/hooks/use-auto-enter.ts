@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useState } from 'react';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useAutoEnter = () => {
     const [autoEnter, setAutoEnter] = useState(false);
@@ -7,7 +8,7 @@ export const useAutoEnter = () => {
     useEffect(() => {
         invoke<boolean>('get_auto_enter_after_wake_word')
             .then(setAutoEnter)
-            .catch((err) => console.error('Failed to load auto enter setting:', err));
+            .catch((err) => logWarn('Failed to load auto enter setting', err));
     }, []);
 
     const updateAutoEnter = async (value: boolean) => {
@@ -17,7 +18,7 @@ export const useAutoEnter = () => {
             });
             setAutoEnter(value);
         } catch (err) {
-            console.error('Failed to set auto enter:', err);
+            logError('Failed to set auto enter', err);
         }
     };
 

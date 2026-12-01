@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useState } from 'react';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useSilenceTimeout = () => {
     const [silenceTimeoutMs, setSilenceTimeoutMs] = useState(1500);
@@ -7,7 +8,7 @@ export const useSilenceTimeout = () => {
     useEffect(() => {
         invoke<number>('get_silence_timeout_ms')
             .then(setSilenceTimeoutMs)
-            .catch((err) => console.error('Failed to load silence timeout:', err));
+            .catch((err) => logWarn('Failed to load silence timeout', err));
     }, []);
 
     const updateSilenceTimeout = async (value: number) => {
@@ -15,7 +16,7 @@ export const useSilenceTimeout = () => {
             await invoke('set_silence_timeout_ms', { value });
             setSilenceTimeoutMs(value);
         } catch (err) {
-            console.error('Failed to set silence timeout:', err);
+            logError('Failed to set silence timeout', err);
         }
     };
 

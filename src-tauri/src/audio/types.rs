@@ -26,6 +26,7 @@ pub struct AudioState {
     pub current_file_name: Mutex<Option<String>>,
     recording_mode: AtomicU8,
     recording_trigger: AtomicU8,
+    session_trigger: AtomicU8,
     /// Cached audio input device to avoid re-enumerating devices on each recording
     pub cached_device: Mutex<Option<Device>>,
     /// Wake word to strip from the end of the transcription (set by validate trigger)
@@ -80,6 +81,15 @@ pub enum RecordingTrigger {
     WakeWord = 1,
 }
 
+impl RecordingTrigger {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            RecordingTrigger::Keyboard => "keyboard",
+            RecordingTrigger::WakeWord => "wake_word",
+        }
+    }
+}
+
 impl From<u8> for RecordingTrigger {
     fn from(val: u8) -> Self {
         match val {
@@ -97,6 +107,7 @@ impl AudioState {
             current_file_name: Mutex::new(None),
             recording_mode: AtomicU8::new(RecordingMode::Standard as u8),
             recording_trigger: AtomicU8::new(RecordingTrigger::Keyboard as u8),
+            session_trigger: AtomicU8::new(RecordingTrigger::Keyboard as u8),
             cached_device: Mutex::new(None),
             strip_word: Mutex::new(None),
             streaming_handle: Mutex::new(None),
@@ -153,6 +164,14 @@ impl AudioState {
 
     pub fn get_recording_trigger(&self) -> RecordingTrigger {
         self.recording_trigger.load(Ordering::SeqCst).into()
+    }
+
+    pub fn set_session_trigger(&self, trigger: RecordingTrigger) {
+        self.session_trigger.store(trigger as u8, Ordering::SeqCst);
+    }
+
+    pub fn get_session_trigger(&self) -> RecordingTrigger {
+        self.session_trigger.load(Ordering::SeqCst).into()
     }
 
     /// Sets the cached audio device

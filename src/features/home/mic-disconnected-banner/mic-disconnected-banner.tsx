@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from '@/i18n';
 import { TriangleAlert } from 'lucide-react';
 import type { MicInfo } from '@/features/settings/system/mic-settings/hooks/use-mic-state';
+import { logError } from '@/components/lib/log';
 
 export const MicDisconnectedBanner = () => {
     const { t } = useTranslation();
@@ -44,7 +45,7 @@ export const MicDisconnectedBanner = () => {
             });
             setDisconnectedMicLabel(null);
         } catch (error) {
-            console.error('Failed to switch to automatic mic', error);
+            logError('Failed to switch to automatic mic', error);
         }
     };
 

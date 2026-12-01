@@ -4,6 +4,7 @@ import { check } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { RefreshCcw, Download } from 'lucide-react';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 type UpdateCheckerProps = {
     className?: string;
@@ -28,7 +29,7 @@ export const UpdateChecker = ({ className = '' }: UpdateCheckerProps) => {
         invoke<boolean>('is_pacman_managed')
             .then(setIsPacmanManaged)
             .catch((e) => {
-                console.error('Failed to check pacman install:', e);
+                logWarn('Failed to check pacman install', e);
             });
         return () => {
             if (upToDateTimeoutRef.current) clearTimeout(upToDateTimeoutRef.current);
@@ -52,7 +53,7 @@ export const UpdateChecker = ({ className = '' }: UpdateCheckerProps) => {
                 }
             }
         } catch (e) {
-            console.error('Failed to check for updates:', e);
+            logWarn('Failed to check for updates', e);
         } finally {
             setIsChecking(false);
             isManualCheckRef.current = false;
@@ -92,10 +93,10 @@ export const UpdateChecker = ({ className = '' }: UpdateCheckerProps) => {
             try {
                 await relaunch();
             } catch (e) {
-                console.error('Failed to relaunch after install:', e);
+                logError('Failed to relaunch after install', e);
             }
         } catch (e) {
-            console.error('Failed to install update:', e);
+            logError('Failed to install update', e);
         } finally {
             setIsInstalling(false);
             setDownloadProgress(0);

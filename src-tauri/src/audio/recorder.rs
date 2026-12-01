@@ -8,7 +8,7 @@ use anyhow::{Context, Error, Result};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::Device;
 use hound::WavWriter;
-use log::{debug, error, info, trace};
+use log::{debug, error, trace};
 use parking_lot::Mutex;
 use std::fs::File;
 use std::io::BufWriter;
@@ -121,7 +121,7 @@ impl AudioRecorder {
         let settings = crate::settings::load_settings(&app);
 
         if let Some(ref mic_id) = settings.mic_id {
-            debug!("Resolving manually selected microphone: {}", mic_id);
+            debug!("Resolving the manually selected microphone");
             return crate::audio::microphone::resolve_device_for_recording(mic_id);
         }
 
@@ -130,9 +130,7 @@ impl AudioRecorder {
         let default_device = host
             .default_input_device()
             .context("No default input device available")?;
-        if let Ok(desc) = default_device.description() {
-            debug!("Selected microphone: default ({})", desc.name());
-        }
+        debug!("Selected microphone: system default");
         Ok((default_device, None))
     }
 
@@ -383,7 +381,7 @@ fn spawn_writer_thread(
                         match silence_auto_stop_vad.update(rms) {
                             VoiceActivity::Active => {
                                 if !has_speech_started {
-                                    info!("Wake word auto-stop: speech detected (rms={:.4})", rms);
+                                    debug!("Wake word auto-stop: speech detected (rms={:.4})", rms);
                                     has_speech_started = true;
                                 }
                                 silence_start = None;
@@ -398,7 +396,7 @@ fn spawn_writer_thread(
                                         >= std::time::Duration::from_millis(silence_auto_stop_ms)
                                     {
                                         silence_auto_stop_triggered = true;
-                                        info!(
+                                        debug!(
                                             "Wake word auto-stop: stopping after {}ms silence",
                                             silence_auto_stop_ms
                                         );

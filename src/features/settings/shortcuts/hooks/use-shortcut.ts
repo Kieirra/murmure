@@ -6,6 +6,7 @@ import {
     findConflict,
     ExistingShortcut,
 } from '../shortcuts-regular/shortcut-button/hooks/use-shortcut-interactions.helpers';
+import { logWarn } from '@/components/lib/log';
 
 interface UseShortcutOptions {
     defaultShortcut: string;
@@ -21,7 +22,7 @@ export const useShortcut = ({ defaultShortcut, getCommand, setCommand, index }: 
     useEffect(() => {
         invoke<string>(getCommand, { index })
             .then((val) => val != null && setShortcut(val))
-            .catch((err) => console.error(`Failed to load shortcut (${getCommand}):`, err));
+            .catch((err) => logWarn(`Failed to load shortcut (${getCommand})`, err));
     }, [getCommand, index]);
 
     const saveShortcut = async (value: string) => {

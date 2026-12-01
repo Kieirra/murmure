@@ -1,4 +1,4 @@
-use log::{debug, error, info, warn};
+use log::{debug, warn};
 use rodio::Source;
 use std::collections::HashMap;
 use std::fs::File;
@@ -68,16 +68,16 @@ fn open_output_stream() -> Option<rodio::MixerDeviceSink> {
     match rodio::DeviceSinkBuilder::from_default_device() {
         Ok(builder) => match builder.open_sink_or_fallback() {
             Ok(stream) => {
-                info!("Audio output stream opened");
+                debug!("Audio output stream opened");
                 Some(stream)
             }
             Err(e) => {
-                error!("Failed to open audio output stream: {}", e);
+                warn!("Failed to open audio output stream: {}", e);
                 None
             }
         },
         Err(e) => {
-            error!("Failed to get default audio device: {}", e);
+            warn!("Failed to get default audio device: {}", e);
             None
         }
     }
@@ -145,7 +145,7 @@ pub fn init_sound_system(app: &AppHandle) {
                             sink.append(source.amplify(gain));
                             sink.detach();
                         } else {
-                            error!("Failed to decode sound: {}", filename);
+                            warn!("Failed to decode sound: {}", filename);
                         }
                     } else {
                         warn!("Sound not found in cache: {}", filename);
@@ -153,7 +153,7 @@ pub fn init_sound_system(app: &AppHandle) {
                 }
                 Err(RecvTimeoutError::Timeout) => {
                     // Timeout can only fire while the stream is open.
-                    info!("Audio output stream idle; closing to allow sleep");
+                    debug!("Audio output stream idle; closing to allow sleep");
                     stream_handle = None;
                 }
                 Err(RecvTimeoutError::Disconnected) => break,

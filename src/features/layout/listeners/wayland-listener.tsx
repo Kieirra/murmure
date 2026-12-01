@@ -3,10 +3,11 @@ import { listen, UnlistenFn } from '@tauri-apps/api/event';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { Button } from '@/components/button';
+import { logError, logWarn } from '@/components/lib/log';
 
 const unsubscribeAll = (promises: Promise<UnlistenFn>[]) => {
     promises.forEach((p) => {
-        p.then((fn) => fn()).catch((e) => console.error('Failed to unlisten Wayland event:', e));
+        p.then((fn) => fn()).catch((e) => logWarn('Failed to unlisten Wayland event', e));
     });
 };
 
@@ -27,7 +28,7 @@ const InjectUnavailableBody = () => {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch (e) {
-            console.error('Failed to copy fix command:', e);
+            logError('Failed to copy fix command', e);
         }
     };
 

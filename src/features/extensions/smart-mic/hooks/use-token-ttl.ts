@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useTokenTtl = () => {
     const [tokenTtlHours, setTokenTtlHours] = useState<number>(0);
@@ -12,7 +13,7 @@ export const useTokenTtl = () => {
             const ttl = await invoke<number | null>('get_smartmic_token_ttl_hours');
             setTokenTtlHours(ttl ?? 0);
         } catch (error) {
-            console.error('Failed to load token TTL:', error);
+            logWarn('Failed to load token TTL', error);
         }
     }, []);
 
@@ -26,7 +27,7 @@ export const useTokenTtl = () => {
             try {
                 await invoke('set_smartmic_token_ttl_hours', { hours: value > 0 ? value : null });
             } catch (error) {
-                console.error('Failed to save token TTL:', error);
+                logError('Failed to save token TTL', error);
                 toast.error(t('Failed to save token expiration'));
             }
         },

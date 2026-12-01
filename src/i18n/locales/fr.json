@@ -641,7 +641,7 @@
     "Volume control is not available on this platform.": "Le contrôle du volume n'est pas disponible sur cette plateforme.",
     "Volume while recording": "Volume pendant l'enregistrement",
     "Warning": "Avertissement",
-    "Warning: Debug and Trace levels may expose transcription content in logs.": "Attention: Les niveaux Debug et Trace peuvent exposer le contenu de la transcription dans les logs.",
+    "Warning: the Trace level writes your transcriptions, the clipboard and your dictionary in the logs.": "Attention, le niveau Trace écrit vos transcriptions, le presse-papier et votre dictionnaire dans les logs.",
     "Wayland keystroke injection is unavailable: Murmure could not open /dev/uinput. Until you apply the fix, the transcription is copied to the clipboard — press Ctrl+V to paste.": "L'injection de frappes Wayland est indisponible : Murmure n'a pas pu ouvrir /dev/uinput. En attendant le correctif, la transcription est copiée dans le presse-papiers, appuyez sur Ctrl+V pour coller.",
     "Welcome aboard!": "Bienvenue !",
     "When using an external relay, audio data transits through the relay server. For sensitive data, use a self-hosted relay.": "Lorsque vous utilisez un relais externe, les données audio transitent par le serveur relais. Pour des données sensibles, utilisez un relais auto-hébergé.",

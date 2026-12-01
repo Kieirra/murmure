@@ -8,6 +8,7 @@ import { useLogLevelState } from './hooks/use-log-level-state';
 import { appLogDir } from '@tauri-apps/api/path';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { toast } from 'react-toastify';
+import { logError } from '@/components/lib/log';
 
 const LOG_LEVELS = [
     { value: 'off', label: 'Off' },
@@ -20,13 +21,11 @@ const LOG_LEVELS = [
 
 const [OFF_LEVEL, ...VERBOSITY_LEVELS] = LOG_LEVELS;
 
-const SENSITIVE_LEVELS = new Set(['debug', 'trace']);
-
 export const LogLevelSettings = () => {
     const { t } = useTranslation();
     const { logLevel, setLogLevel } = useLogLevelState();
 
-    const isSensitiveLevel = SENSITIVE_LEVELS.has(logLevel);
+    const isSensitiveLevel = logLevel === 'trace';
     const isLoggingDisabled = logLevel === OFF_LEVEL.value;
 
     const handleOpenLogFolder = async () => {
@@ -34,7 +33,7 @@ export const LogLevelSettings = () => {
             const logDir = await appLogDir();
             await revealItemInDir(logDir);
         } catch (error) {
-            console.error('Failed to open log folder:', error);
+            logError('Failed to open log folder', error);
             toast.error(t('Failed to open log folder'));
         }
     };
@@ -51,7 +50,9 @@ export const LogLevelSettings = () => {
                     <div className="flex items-center gap-2 mt-2">
                         <TriangleAlert className="h-3.5 w-3.5 shrink-0 text-yellow-400" />
                         <span className="text-xs text-yellow-400">
-                            {t('Warning: Debug and Trace levels may expose transcription content in logs.')}
+                            {t(
+                                'Warning: the Trace level writes your transcriptions, the clipboard and your dictionary in the logs.'
+                            )}
                         </span>
                     </div>
                 )}

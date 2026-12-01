@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { AppSettings } from '@/features/settings/settings.types';
 import { useHistoryState } from '@/features/home/history/hooks/use-history-state';
+import { logWarn } from '@/components/lib/log';
 
 interface UseWaylandCliOnboardingStateResult {
     isDialogOpen: boolean;
@@ -23,7 +24,7 @@ export const useWaylandCliOnboardingState = (isWayland: boolean): UseWaylandCliO
         invoke<AppSettings>('get_all_settings')
             .then((settings) => setDismissed(settings.wayland_notice_dismissed))
             .catch((error) => {
-                console.error('Failed to load Wayland notice dismissed flag:', error);
+                logWarn('Failed to load Wayland notice dismissed flag', error);
             });
     }, [isWayland]);
 
@@ -33,7 +34,7 @@ export const useWaylandCliOnboardingState = (isWayland: boolean): UseWaylandCliO
         if (!hasAtLeastOneTranscript) return;
         setDismissed(true);
         invoke('dismiss_wayland_notice').catch((error) => {
-            console.error('Failed to persist Wayland notice dismissed flag after first transcription:', error);
+            logWarn('Failed to persist Wayland notice dismissed flag after first transcription', error);
         });
     }, [isWayland, dismissed, hasAtLeastOneTranscript]);
 

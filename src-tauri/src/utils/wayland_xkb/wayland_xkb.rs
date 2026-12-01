@@ -5,7 +5,7 @@
 use super::char_map::build_char_map;
 use super::layout_detect::detect_layout;
 use super::types::{CharMap, CharStrokes, LayoutInfo};
-use log::{debug, error, info, warn};
+use log::{debug, error, warn};
 use serde::Serialize;
 use std::sync::{Mutex, OnceLock};
 use tauri::Emitter;
@@ -57,7 +57,7 @@ fn compile_and_store(phase: &str) -> Result<Option<LayoutFallbackPayload>, Strin
 
     store(char_map);
 
-    info!(
+    debug!(
         "wayland_xkb: char map {} for layout {} ({} chars mapped, fallback={})",
         phase, layout_label, mapped_count, is_fallback
     );
@@ -144,7 +144,7 @@ pub fn resolve_for_typing(text: &str) -> String {
 
     if resolved.is_empty() && !text.is_empty() {
         match current_layout_label() {
-            Some(label) => warn!(
+            Some(label) => error!(
                 "wayland_xkb: layout {} can type none of the {} char(s) submitted, Direct mode types nothing",
                 label,
                 text.chars().count()

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import type { LLMConnectSettings, LLMMode } from './use-llm-connect';
+import { logWarn } from '@/components/lib/log';
 
 export interface LlmExtensionsEnabled {
     isLoaded: boolean;
@@ -23,7 +24,7 @@ export const useLlmExtensionsEnabled = () => {
         invoke<LLMConnectSettings>('get_llm_connect_settings')
             .then((settings) => setExtensionsEnabled(toExtensionsEnabled(settings)))
             .catch((error) => {
-                console.error('Failed to load Prompt Mode settings:', error);
+                logWarn('Failed to load Prompt Mode settings', error);
                 setExtensionsEnabled({ ...DISABLED, isLoaded: true });
             });
     }, []);

@@ -1,4 +1,4 @@
-use log::warn;
+use log::{debug, error, warn};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -31,16 +31,16 @@ fn copy_last_transcript(app: &AppHandle) {
         let entries = match crate::history::get_recent_transcriptions(&app) {
             Ok(entries) => entries,
             Err(e) => {
-                warn!("tray copy-last-transcript: history read failed ({})", e);
+                error!("tray copy-last-transcript: history read failed ({})", e);
                 return;
             }
         };
         let Some(entry) = entries.first() else {
-            warn!("tray copy-last-transcript: history is empty");
+            debug!("tray copy-last-transcript: history is empty");
             return;
         };
         if let Err(e) = crate::clipboard::copy_to_clipboard(&entry.text, &app) {
-            warn!("tray copy-last-transcript: clipboard write failed ({})", e);
+            error!("tray copy-last-transcript: clipboard write failed ({})", e);
         }
     });
 }
@@ -166,10 +166,9 @@ pub fn set_tray_menu_labels(
     copy_last_transcript: &str,
     quit: &str,
 ) -> Result<(), String> {
-    let Some(state) = app.try_state::<TrayIconState>() else {
-        warn!("tray state not initialized");
-        return Err("tray state not initialized".to_string());
-    };
+    let state = app
+        .try_state::<TrayIconState>()
+        .ok_or("tray state not initialized")?;
     state.show_item.set_text(show).map_err(|e| e.to_string())?;
     state
         .copy_last_item

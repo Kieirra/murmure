@@ -20,6 +20,7 @@ pub fn record_audio(app: &AppHandle, mode: RecordingMode) {
     if state.get_recording_trigger() != RecordingTrigger::WakeWord {
         state.set_recording_trigger(RecordingTrigger::Keyboard);
     }
+    state.set_session_trigger(state.get_recording_trigger());
 
     if matches!(mode, RecordingMode::Llm | RecordingMode::Command) {
         crate::llm::warmup_ollama_model_background(app, mode);
@@ -92,7 +93,7 @@ fn start_new_recorder(
         return Err(RecorderStartError::Superseded);
     }
     if recorder_guard.is_some() {
-        warn!("Already recording");
+        debug!("Already recording");
         return Err(RecorderStartError::Busy);
     }
 
@@ -194,7 +195,7 @@ pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
 
     match (path.as_ref(), pipeline) {
         (Some(p), Some(pipeline)) => {
-            info!(
+            debug!(
                 "Audio recording stopped; file written to temporary path: {}",
                 p.display()
             );
@@ -223,7 +224,10 @@ fn finalize_chunked_session(
     my_gen: u64,
     my_cancel: u64,
 ) -> bool {
+    let processing_started = std::time::Instant::now();
+    let audio_secs = crate::audio::helpers::wav_duration_secs(path);
     let mode = state.get_recording_mode();
+    let trigger = state.get_session_trigger();
     let _ = app.emit("llm-processing-start", ());
     let accumulated = pipeline.finalize();
     let _ = app.emit("llm-processing-end", ());
@@ -235,6 +239,18 @@ fn finalize_chunked_session(
             if let Err(e) = write_transcription(app, &text) {
                 error!("Failed to use clipboard: {}", e);
             }
+            let status = match (result.llm_error.is_some(), text.trim().is_empty()) {
+                (true, _) => "llm_error",
+                (false, true) => "empty",
+                (false, false) => "ok",
+            };
+            crate::audio::helpers::log_dictation_done(
+                mode.as_str(),
+                trigger.as_str(),
+                audio_secs,
+                processing_started,
+                status,
+            );
             if result.llm_error.is_none() && state.current_session() == my_gen {
                 overlay::show_result_panel_if_allowed(app, mode.as_str(), &text, || match mode {
                     RecordingMode::Standard | RecordingMode::Command => None,
@@ -244,9 +260,9 @@ fn finalize_chunked_session(
             finish_recording_ui(app, result.llm_error);
         }
         Ok(None) => {
-            info!("Processing cancelled, result discarded");
+            debug!("Processing cancelled, result discarded");
             if let Err(e) = std::fs::remove_file(path) {
-                error!("Failed to remove cancelled recording file: {}", e);
+                warn!("Failed to remove cancelled recording file: {}", e);
             }
             return true;
         }
@@ -267,6 +283,10 @@ fn finalize_chunked_session(
 fn finish_recording_ui(app: &AppHandle, llm_error: Option<String>) {
     match llm_error {
         Some(llm_err) => {
+            error!(
+                "LLM processing failed, the original transcription was used: {}",
+                llm_err
+            );
             let _ = app.emit("llm-error", llm_err);
             reset_recording_ui_delayed(app, 3000);
         }
@@ -275,7 +295,7 @@ fn finish_recording_ui(app: &AppHandle, llm_error: Option<String>) {
 }
 
 pub fn cancel_recording(app: &AppHandle) {
-    info!("Cancelling audio recording...");
+    debug!("Cancelling audio recording...");
     let state = app.state::<AudioState>();
     state.invalidate_session();
     state.cancel_session();
@@ -289,7 +309,7 @@ pub fn cancel_recording(app: &AppHandle) {
         let mut recorder_guard = state.recorder.lock();
         if let Some(recorder) = recorder_guard.as_mut() {
             if let Err(e) = recorder.stop(true) {
-                error!("Failed to stop recorder on cancel: {}", e);
+                warn!("Failed to stop recorder on cancel: {}", e);
             }
         }
         *recorder_guard = None;
@@ -307,7 +327,7 @@ pub fn cancel_recording(app: &AppHandle) {
         if let Ok(dir) = ensure_recordings_dir(app) {
             let path = dir.join(&file_name);
             if let Err(e) = std::fs::remove_file(&path) {
-                error!("Failed to remove cancelled recording file: {}", e);
+                warn!("Failed to remove cancelled recording file: {}", e);
             }
         }
     }
@@ -353,7 +373,7 @@ pub fn write_transcription(app: &AppHandle, transcription: &str) -> Result<()> {
     if transcription.trim().is_empty() {
         debug!("Empty transcription, skipping paste");
         if let Err(e) = cleanup_recordings(app) {
-            error!("Failed to cleanup recordings: {}", e);
+            warn!("Failed to cleanup recordings: {}", e);
         }
         return Ok(());
     }
@@ -375,10 +395,13 @@ pub fn write_transcription(app: &AppHandle, transcription: &str) -> Result<()> {
     }
 
     if let Err(e) = cleanup_recordings(app) {
-        error!("Failed to cleanup recordings: {}", e);
+        warn!("Failed to cleanup recordings: {}", e);
     }
 
-    debug!("Transcription written to clipboard {}", transcription);
+    debug!(
+        "Transcription written ({} chars)",
+        transcription.chars().count()
+    );
     Ok(())
 }
 
@@ -388,12 +411,12 @@ pub fn simulate_enter_key(app: &AppHandle) -> Result<(), String> {
     #[cfg(target_os = "linux")]
     {
         if crate::utils::platform::is_wayland_session() {
-            log::info!("simulate_enter_key: Wayland path (uinput Enter)");
+            log::debug!("simulate_enter_key: Wayland path (uinput Enter)");
             return crate::utils::wayland_inject::enter();
         }
     }
 
-    log::info!("simulate_enter_key: enigo path");
+    log::debug!("simulate_enter_key: enigo path");
     use enigo::{Key, Keyboard};
     crate::utils::enigo_session::with_enigo(app, |enigo| {
         enigo
@@ -407,7 +430,10 @@ pub fn write_last_transcription(app: &AppHandle, transcription: &str) -> Result<
         error!("Failed to paste last transcription: {}", e);
     }
 
-    debug!("Last transcription written to clipboard {}", transcription);
+    debug!(
+        "Last transcription written ({} chars)",
+        transcription.chars().count()
+    );
     Ok(())
 }
 
@@ -425,7 +451,7 @@ pub fn preload_engine(app: &AppHandle) -> Result<()> {
             .map_err(|e| anyhow::anyhow!("Failed to load model: {}", e))?;
 
         *engine = Some(new_engine);
-        info!("Model loaded and cached in memory");
+        debug!("Model loaded and cached in memory");
     }
 
     Ok(())

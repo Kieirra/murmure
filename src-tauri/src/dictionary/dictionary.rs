@@ -247,7 +247,7 @@ fn fuzzy_match<'a>(
 
     match best {
         Some((dist, canonical)) if !tied && dist <= max_distance => {
-            log::debug!(
+            log::trace!(
                 "dictionary post-correction: {} -> {} (d={})",
                 target,
                 canonical,

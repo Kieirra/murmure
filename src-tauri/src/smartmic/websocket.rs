@@ -5,7 +5,7 @@ use super::types::{
     ClientMessage, ConnectedDevice, PairedDevice, ServerMessage, SmartMicMode, SmartMicState,
 };
 use axum::extract::ws::{Message, WebSocket};
-use log::{debug, error, info, warn};
+use log::{debug, error, info, trace, warn};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
@@ -65,10 +65,7 @@ pub async fn handle_websocket(
                 let _ = old_device
                     .tx
                     .try_send(ServerMessage::ForceDisconnect.to_json());
-                info!(
-                    "SmartMic force-disconnect: {} replaced by {}",
-                    old_device.name, device_name
-                );
+                debug!("SmartMic force-disconnect: previous device replaced by a new connection");
             }
         }
     }
@@ -87,7 +84,7 @@ pub async fn handle_websocket(
     {
         let device = PairedDevice {
             token: token.clone(),
-            name: device_name.clone(),
+            name: device_name,
             last_connected: chrono::Utc::now().to_rfc3339(),
             created_at: String::new(),
         };
@@ -96,7 +93,7 @@ pub async fn handle_websocket(
         }
     }
 
-    info!("SmartMic device connected: {}", device_name);
+    debug!("SmartMic device connected");
 
     // Send initial status
     let status_msg = ServerMessage::Status { recording: false };
@@ -150,7 +147,7 @@ pub async fn handle_websocket(
                         rate_limit_count += 1;
                         if rate_limit_count > RATE_LIMIT_MAX {
                             if rate_limit_count == RATE_LIMIT_MAX + 1 {
-                                warn!("SmartMic rate limit hit for {}: dropping messages", device_name);
+                                warn!("SmartMic rate limit hit, dropping messages");
                             }
                             continue;
                         }
@@ -210,7 +207,7 @@ pub async fn handle_websocket(
                         last_activity = Instant::now();
                     }
                     Some(Err(e)) => {
-                        warn!("SmartMic WebSocket error ({}): {}", device_name, e);
+                        warn!("SmartMic WebSocket error: {}", e);
                         break;
                     }
                 }
@@ -218,7 +215,7 @@ pub async fn handle_websocket(
             // Ping keepalive: detect dead connections
             _ = ping_interval.tick() => {
                 if last_activity.elapsed() > Duration::from_secs(60) {
-                    warn!("SmartMic WebSocket timeout: {} inactive for 60s, closing connection", device_name);
+                    debug!("SmartMic WebSocket timeout, device inactive for 60s, closing connection");
                     break;
                 }
                 if socket.send(Message::Ping(vec![].into())).await.is_err() {
@@ -229,7 +226,7 @@ pub async fn handle_websocket(
     }
 
     // Cleanup on disconnect
-    info!("SmartMic device disconnected: {}", device_name);
+    debug!("SmartMic device disconnected");
 
     // Cancel any ongoing recording
     if is_recording {
@@ -302,7 +299,7 @@ async fn handle_client_message(
 
             let status_msg = ServerMessage::Status { recording: true };
             let _ = tx.try_send(status_msg.to_json());
-            info!(
+            debug!(
                 "SmartMic recording started (mode: {}, paste: {})",
                 mode, paste
             );
@@ -386,7 +383,7 @@ fn finalize_and_process(
     };
 
     if buffer.is_empty() {
-        info!("SmartMic recording stopped with empty buffer, skipping transcription");
+        debug!("SmartMic recording stopped with empty buffer, skipping transcription");
         return;
     }
 
@@ -400,7 +397,7 @@ fn finalize_and_process(
         *sr
     };
 
-    info!(
+    debug!(
         "SmartMic recording stopped, processing {} samples (mode: {:?})",
         buffer.len(),
         smartmic_mode
@@ -433,6 +430,13 @@ fn process_recording(
     sample_rate: u32,
     should_paste: bool,
 ) {
+    let processing_started = Instant::now();
+    let audio_secs = buffer.len() as f64 / f64::from(sample_rate.max(1));
+    let mode_label = match &mode {
+        SmartMicMode::Stt => "standard",
+        SmartMicMode::Llm(_) => "llm",
+        SmartMicMode::Translation { .. } => "translation",
+    };
     let chunks = audio_bridge::split_into_chunks(buffer, sample_rate);
 
     // For Translation and LLM modes: always transcribe in Standard mode first,
@@ -480,9 +484,10 @@ fn process_recording(
     }
 
     let text = parts.join(" ");
-    debug!("SmartMic transcription result: {}", text);
+    let status = if text.is_empty() { "empty" } else { "ok" };
+    trace!("SmartMic transcription result: {}", text);
 
-    let text = if let SmartMicMode::Llm(_) = &mode {
+    let (text, llm_failed) = if let SmartMicMode::Llm(_) = &mode {
         match crate::audio::pipeline::apply_llm_to_full_text(&app, text.clone()) {
             Ok(processed) => processed,
             Err(e) => {
@@ -490,33 +495,47 @@ fn process_recording(
                     "SmartMic: LLM post-processing failed, using raw transcription: {}",
                     e
                 );
-                text
+                (text, true)
             }
         }
     } else {
-        text
+        (text, false)
     };
 
-    let trans_msg = match &mode {
+    let (trans_msg, llm_failed) = match &mode {
         SmartMicMode::Translation { lang_a, lang_b } => {
             build_translation_message(&app, text, lang_a, lang_b)
         }
         _ => {
             if !text.is_empty() && should_paste {
                 if let Err(e) = crate::clipboard::paste(&text, &app) {
-                    warn!("SmartMic: Failed to paste text: {}", e);
+                    error!("SmartMic: Failed to paste text: {}", e);
                 }
             }
-            ServerMessage::Transcription {
-                text,
-                detected_lang: None,
-                translated_text: None,
-                target_lang: None,
-            }
+            (
+                ServerMessage::Transcription {
+                    text,
+                    detected_lang: None,
+                    translated_text: None,
+                    target_lang: None,
+                },
+                llm_failed,
+            )
         }
     };
 
     let _ = tx.try_send(trans_msg.to_json());
+    let status = match llm_failed {
+        true => "llm_error",
+        false => status,
+    };
+    crate::audio::helpers::log_dictation_done(
+        mode_label,
+        "smartmic",
+        audio_secs,
+        processing_started,
+        status,
+    );
 }
 
 /// Build the server response for a Translation-mode recording. Asks the LLM
@@ -531,14 +550,17 @@ fn build_translation_message(
     text: String,
     lang_a: &str,
     lang_b: &str,
-) -> ServerMessage {
+) -> (ServerMessage, bool) {
     if text.trim().is_empty() {
-        return ServerMessage::Transcription {
-            text,
-            detected_lang: None,
-            translated_text: None,
-            target_lang: None,
-        };
+        return (
+            ServerMessage::Transcription {
+                text,
+                detected_lang: None,
+                translated_text: None,
+                target_lang: None,
+            },
+            false,
+        );
     }
 
     let system_prompt = format!(
@@ -555,26 +577,30 @@ fn build_translation_message(
         text.clone(),
     )) {
         Ok(resp) => {
-            debug!("SmartMic translation raw response: {}", resp);
+            trace!("SmartMic translation raw response: {}", resp);
             Some(resp)
         }
         Err(e) => {
-            warn!("SmartMic translation failed: {}", e);
+            error!("SmartMic translation failed: {}", e);
             None
         }
     };
 
+    let llm_failed = llm_response.is_none();
     let (detected_lang, translated_text, target_lang) = match llm_response {
         None => (None, None, None),
         Some(resp) => parse_translation_response(&resp, lang_a, lang_b),
     };
 
-    ServerMessage::Transcription {
-        text,
-        detected_lang,
-        translated_text,
-        target_lang,
-    }
+    (
+        ServerMessage::Transcription {
+            text,
+            detected_lang,
+            translated_text,
+            target_lang,
+        },
+        llm_failed,
+    )
 }
 
 /// Parse the two-line LLM response into (detected, translated, target).

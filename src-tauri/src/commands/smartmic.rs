@@ -4,7 +4,7 @@ use crate::smartmic::pairing;
 use crate::smartmic::qr;
 use crate::smartmic::types::{NetworkInterface, PairedDevice};
 use crate::smartmic::{spawn_smartmic_thread, SmartMicState};
-use log::info;
+use log::debug;
 use std::net::IpAddr;
 use tauri::{command, AppHandle, Manager};
 
@@ -79,7 +79,7 @@ pub fn start_smartmic_server(app: AppHandle) -> Result<String, String> {
 pub async fn stop_smartmic_server(app: AppHandle) -> Result<(), String> {
     let state = app.state::<SmartMicState>();
     state.stop();
-    info!("SmartMic server stop signal sent");
+    debug!("SmartMic server stop signal sent");
 
     // Wait for server to actually stop (poll is_running with timeout)
     wait_until_stopped(&state.is_running).await;

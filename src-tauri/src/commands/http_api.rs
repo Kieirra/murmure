@@ -1,7 +1,7 @@
 use super::helpers::wait_until_stopped;
 use crate::http_api::{spawn_http_api_thread, HttpApiState, HttpApiStatus};
 use crate::settings;
-use log::info;
+use log::debug;
 use tauri::{command, AppHandle, Manager};
 
 #[command]
@@ -44,7 +44,7 @@ pub fn start_http_api_server(app: AppHandle) -> Result<(), String> {
 pub async fn stop_http_api_server(app: AppHandle) -> Result<(), String> {
     let state = app.state::<HttpApiState>();
     state.stop();
-    info!("HTTP API server stop signal sent");
+    debug!("HTTP API server stop signal sent");
 
     wait_until_stopped(&state.is_running).await;
 

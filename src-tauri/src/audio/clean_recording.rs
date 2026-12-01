@@ -1,6 +1,6 @@
 use crate::audio::types::AudioState;
 use crate::wake_word::wake_word::normalize_text;
-use log::{debug, error};
+use log::{trace, warn};
 use strsim::levenshtein;
 use tauri::AppHandle;
 
@@ -10,7 +10,7 @@ pub(super) fn strip_and_record(app: &AppHandle, state: &AudioState, text: String
             let stripped = strip_trailing_wake_word(&text, &word);
             if stripped != text {
                 if let Err(e) = crate::history::update_last_transcription(app, stripped.clone()) {
-                    error!("Failed to update history after wake word strip: {}", e);
+                    warn!("Failed to update history after wake word strip: {}", e);
                 }
             }
             stripped
@@ -50,7 +50,7 @@ fn strip_trailing_wake_word(text: &str, wake_word: &str) -> String {
 
         if all_match {
             let result = text_words[..start].join(" ");
-            debug!(
+            trace!(
                 "Stripped trailing wake word \"{}\" from transcription",
                 wake_word
             );

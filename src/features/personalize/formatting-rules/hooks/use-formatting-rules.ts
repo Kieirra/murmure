@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { FormattingSettings, FormattingRule, MatchMode, defaultFormattingSettings, migrateRule } from '../types';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useFormattingRules = () => {
     const [settings, setSettings] = useState<FormattingSettings>(defaultFormattingSettings);
@@ -18,7 +19,7 @@ export const useFormattingRules = () => {
             };
             setSettings(migratedSettings);
         } catch (error) {
-            console.error('Failed to load formatting settings:', error);
+            logWarn('Failed to load formatting settings', error);
         } finally {
             setIsLoading(false);
         }
@@ -36,7 +37,7 @@ export const useFormattingRules = () => {
                     settings: newSettings,
                 });
             } catch (error) {
-                console.error('Failed to save formatting settings:', error);
+                logError('Failed to save formatting settings', error);
                 toast.error(t('Failed to save formatting rules'));
             }
         },

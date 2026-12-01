@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 const AUTOMATIC_MIC_ID = 'automatic';
 
@@ -65,7 +66,7 @@ export const useMicState = () => {
                     addMicIfMissing(micId, label ?? micId);
                 }
             } catch (error) {
-                console.error('Failed to load current mic', error);
+                logWarn('Failed to load current mic', error);
             }
         };
         void loadCurrent();
@@ -77,7 +78,7 @@ export const useMicState = () => {
             const devices = await invoke<MicInfo[]>('get_mic_list');
             setMicList(buildMicList(devices, currentMic));
         } catch (error) {
-            console.error('Failed to load mic list', error);
+            logWarn('Failed to load mic list', error);
         } finally {
             setIsLoading(false);
         }
@@ -101,7 +102,7 @@ export const useMicState = () => {
                 micLabel: label,
             });
         } catch (error) {
-            console.error('Failed to save microphone selection', error);
+            logError('Failed to save microphone selection', error);
             toast.error(t('Failed to save microphone selection'));
         }
     };

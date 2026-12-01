@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { PALETTES } from '@/components/lib/color-scheme';
 import { LlmTriggerItem } from './llm-trigger-item/llm-trigger-item';
 import type { LLMConnectSettings } from '@/features/extensions/llm-connect/hooks/use-llm-connect';
+import { logWarn } from '@/components/lib/log';
 
 export const LlmConnectTriggers = () => {
     const { t } = useTranslation();
@@ -15,7 +16,7 @@ export const LlmConnectTriggers = () => {
     useEffect(() => {
         invoke<LLMConnectSettings>('get_llm_connect_settings')
             .then(setSettings)
-            .catch((err) => console.error('Failed to load LLM Connect settings:', err));
+            .catch((err) => logWarn('Failed to load LLM Connect settings', err));
     }, []);
 
     useEffect(() => {

@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 interface UseRelayConfigOptions {
     enabled: boolean;
@@ -27,7 +28,7 @@ export const useRelayConfig = ({ enabled, onChange, onMachineIdBlurChange }: Use
             setMachineIdEnabled(machineIdOn);
             setMachineId(machine ?? '');
         } catch (error) {
-            console.error('Failed to load relay config:', error);
+            logWarn('Failed to load relay config', error);
         }
     }, []);
 
@@ -45,7 +46,7 @@ export const useRelayConfig = ({ enabled, onChange, onMachineIdBlurChange }: Use
                     await onChange();
                 }
             } catch (error) {
-                console.error('Failed to toggle relay:', error);
+                logError('Failed to toggle relay', error);
                 toast.error(t('Failed to toggle relay'));
             }
         },
@@ -68,7 +69,7 @@ export const useRelayConfig = ({ enabled, onChange, onMachineIdBlurChange }: Use
                     await onChange();
                 }
             } catch (error) {
-                console.error('Failed to toggle machine ID:', error);
+                logError('Failed to toggle machine ID', error);
                 toast.error(t('Failed to toggle machine ID'));
             }
         },
@@ -83,7 +84,7 @@ export const useRelayConfig = ({ enabled, onChange, onMachineIdBlurChange }: Use
                 await onChange();
             }
         } catch (error) {
-            console.error('Failed to save relay URL:', error);
+            logError('Failed to save relay URL', error);
             toast.error(t('Failed to save relay URL'));
         }
     }, [enabled, onChange, relayUrl, t]);
@@ -96,7 +97,7 @@ export const useRelayConfig = ({ enabled, onChange, onMachineIdBlurChange }: Use
                 await onMachineIdBlurChange();
             }
         } catch (error) {
-            console.error('Failed to save machine ID:', error);
+            logError('Failed to save machine ID', error);
             toast.error(t('Failed to save machine ID'));
         }
     }, [enabled, machineId, onMachineIdBlurChange, t]);

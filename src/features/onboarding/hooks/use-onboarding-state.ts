@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import { logWarn } from '@/components/lib/log';
 
 export interface OnboardingState {
     used_home_shortcut: boolean;
@@ -30,7 +31,7 @@ export const useOnboardingState = () => {
     };
 
     useEffect(() => {
-        refresh().catch((e) => console.error('Failed to load onboarding state:', e));
+        refresh().catch((e) => logWarn('Failed to load onboarding state', e));
     }, []);
 
     useEffect(() => {
@@ -38,10 +39,10 @@ export const useOnboardingState = () => {
         const unsubs: Array<() => void> = [];
 
         listen('dictionary:updated', () => {
-            refresh().catch((e) => console.error('Failed to load onboarding state:', e));
+            refresh().catch((e) => logWarn('Failed to load onboarding state', e));
         }).then((un) => unsubs.push(un));
         listen('history-updated', () => {
-            refresh().catch((e) => console.error('Failed to load onboarding state:', e));
+            refresh().catch((e) => logWarn('Failed to load onboarding state', e));
         }).then((un) => unsubs.push(un));
 
         return () => {

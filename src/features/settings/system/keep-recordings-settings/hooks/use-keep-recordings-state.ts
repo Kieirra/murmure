@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError } from '@/components/lib/log';
 
 export const useKeepRecordingsState = () => {
     const [keepRecordings, setKeepRecordings] = useState<boolean>(false);
@@ -18,7 +19,8 @@ export const useKeepRecordingsState = () => {
         try {
             setKeepRecordings(enabled);
             await invoke('set_keep_recordings', { enabled });
-        } catch {
+        } catch (error) {
+            logError('Failed to save recordings setting', error);
             toast.error(t('Failed to save recordings setting'));
             setKeepRecordings(!enabled);
         }

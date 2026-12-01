@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useLogLevelState = () => {
     const [logLevel, setLogLevel] = useState<string>('info');
@@ -17,7 +18,7 @@ export const useLogLevelState = () => {
                     setLogLevel(savedLevel);
                 }
             } catch (error) {
-                console.error('Failed to load log level:', error);
+                logWarn('Failed to load log level', error);
                 // Silent fail or toast? default is info anyway.
             }
         };
@@ -30,7 +31,7 @@ export const useLogLevelState = () => {
             setLogLevel(level);
             toast.success(t('Log level updated'));
         } catch (error) {
-            console.error('Failed to save log level:', error);
+            logError('Failed to save log level', error);
             toast.error(t('Failed to save log level'));
         }
     };

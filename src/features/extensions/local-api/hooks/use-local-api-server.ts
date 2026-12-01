@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import type { LocalApiStatus } from '../local-api.types';
 import { DEFAULT_API_PORT, MAX_API_PORT, MIN_API_PORT } from '../local-api.helpers';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useLocalApiServer = () => {
     const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -16,7 +17,7 @@ export const useLocalApiServer = () => {
         try {
             setStatus(await invoke<LocalApiStatus>('get_http_api_status'));
         } catch (error) {
-            console.error('Failed to load HTTP API status:', error);
+            logWarn('Failed to load HTTP API status', error);
         }
     };
 
@@ -28,7 +29,7 @@ export const useLocalApiServer = () => {
                 setEnabled(enabledValue);
                 setPort(portValue);
             } catch (error) {
-                console.error('Failed to load API state:', error);
+                logWarn('Failed to load API state', error);
             }
             await loadStatus();
         };
@@ -40,7 +41,7 @@ export const useLocalApiServer = () => {
         try {
             await action();
         } catch (error) {
-            console.error('Failed to start HTTP API server:', error);
+            logError('Failed to start HTTP API server', error);
         }
         await loadStatus();
         setIsStarting(false);
@@ -58,7 +59,7 @@ export const useLocalApiServer = () => {
         try {
             await invoke('stop_http_api_server');
         } catch (error) {
-            console.error('Failed to stop HTTP API server:', error);
+            logError('Failed to stop HTTP API server', error);
         }
         await loadStatus();
     };
@@ -67,7 +68,7 @@ export const useLocalApiServer = () => {
         try {
             await invoke('set_api_enabled', { enabled: value });
         } catch (error) {
-            console.error('Failed to set API enabled:', error);
+            logError('Failed to set API enabled', error);
             toast.error(t('Failed to toggle API'));
             return;
         }
@@ -87,7 +88,7 @@ export const useLocalApiServer = () => {
         try {
             await invoke('set_api_port', { port: value });
         } catch (error) {
-            console.error('Failed to set API port:', error);
+            logError('Failed to set API port', error);
             toast.error(t('Failed to save API port'));
             return;
         }

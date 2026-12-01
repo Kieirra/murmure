@@ -191,6 +191,16 @@ if (items) {
 }
 ```
 
+### 5. Logging
+
+Follow the rules in [6. Logging](#6-logging). In the frontend:
+
+- Never use `console.*`. Use `logError` or `logWarn` from `src/components/lib/log.ts`. They write to the Murmure log file.
+- Call `logError` in the `catch` that shows an error toast or an inline error, or when a user action produced nothing.
+- Call `logWarn` in the `catch` of a background load that keeps a default value.
+- Do not log input validation (invalid shortcut, malformed import file, trigger word already used). Never log user data such as dictionary words or wake words.
+- Do not log and then rethrow. The only exception is `use-llm-connect.ts`, as some of its functions are called without a `catch`.
+
 ## Backend Guidelines (Rust + Tauri)
 
 ### 1. Naming Conventions
@@ -421,3 +431,57 @@ match event {
 ```
 
 > **Rationale**: `match` is more idiomatic and expressive for pattern matching in Rust. Its main advantage is the compile-time guarantee of exhaustiveness, which eliminates a common source of bugs and makes code safer and easier to refactor.
+
+### 6. Logging
+
+Users paste their logs in public GitHub issues (the bug report template asks for Debug logs). Every level up to `debug` must be safe to publish.
+
+#### 6.1 Choose the Level
+
+Answer these questions in order:
+
+1. Does the line contain user data? If yes, use `trace!`.
+2. Is it an internal detail that is only useful to debug? If yes, use `debug!`.
+3. Is the app in an unwanted state? If no, use `info!` only for an event listed in 6.3, otherwise `debug!`.
+4. Unwanted state, but a result was still produced (fallback, retry that worked, secondary action that failed)? If yes, use `warn!`.
+5. No result. Can the app continue? If yes, use `error!`. If no, it is fatal (see 6.5).
+
+| Level   | Meaning in Murmure                                                      | Examples                                                                                                                       |
+| ------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `trace` | User data                                                               | Transcribed text, LLM prompt and response, clipboard, selected text, dictionary words, wake words, device and microphone names |
+| `debug` | Technical detail, safe to publish                                       | Pipeline steps, chunk timings, chosen paste path, text length                                                                  |
+| `info`  | Only the events listed in 6.3                                           | Startup line, server started or stopped, one line per finished dictation                                                       |
+| `warn`  | Unwanted state, a result was still produced                             | Fallback to the Tauri clipboard, history not saved after a paste, Smart Mic LLM failed so the raw text is used                 |
+| `error` | The user action produced nothing, or an error toast or dialog was shown | Microphone not found, permission denied, LLM server unreachable, port already in use, paste failed                             |
+| fatal   | The app cannot continue                                                 | Panic, blocking startup failure                                                                                                |
+
+Input validation shown inline in a form (invalid shortcut, malformed import file) is not an error. Do not log it, or use `debug!`.
+
+#### 6.2 User Data Only in `trace!`
+
+Never put user data in a `debug!`, `info!`, `warn!` or `error!` line, not even as an argument. Log a length or a count instead (`text.chars().count()`).
+
+#### 6.3 Keep `info!` Short
+
+`info!` is only for:
+
+- the startup line (version, OS, session type)
+- a server or background listener that starts or stops (HTTP API, Smart Mic, voice mode listener)
+- one line per finished dictation (mode, audio duration, processing time, status), the line of a cancelled dictation and the last line of an HTTP API request
+
+Everything else is `debug!`.
+
+#### 6.4 Log an Error Once
+
+Log an error once, where it is handled last, which is where you decide what the user sees.
+
+- Tauri command: the frontend `catch` that shows the toast logs it. The Rust command only returns `Err`.
+- Background work (dictation pipeline, voice mode, Smart Mic, HTTP API): the Rust code that emits the event, shows the dialog or picks the fallback logs it.
+
+Do not log an error and then return it. Return it and let the caller log it. The only exception is when the error is turned into a value that drops its message (an enum variant, `None`, a default value). Log it there, as the message is lost after this point.
+
+#### 6.5 Fatal
+
+The `log` crate has no fatal level. The panic hook in `src-tauri/src/utils/panic_hook.rs` writes an `error!` line that starts with `Fatal:` and gives the panic location. The panic message goes to `trace!`, as it can contain user data. A blocking startup failure uses the same prefix. Search `Fatal:` in the log file to find a crash.
+
+Start every message with a fixed text and put the variable values after it, so the same event is easy to search.

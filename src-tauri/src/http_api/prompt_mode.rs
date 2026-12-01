@@ -14,7 +14,7 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
-use log::info;
+use log::debug;
 use std::collections::HashMap;
 
 pub(super) async fn custom_prompt_handler(
@@ -102,7 +102,7 @@ async fn run_prompt_mode(
     request: ApiLlmRequest,
 ) -> Response {
     let id = uuid::Uuid::new_v4();
-    info!(
+    debug!(
         "HTTP API prompt mode {}: request accepted",
         short_request_id(&id)
     );

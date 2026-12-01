@@ -13,7 +13,7 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use log::info;
+use log::{debug, info};
 use serde::{Deserialize, Serialize};
 use std::net::IpAddr;
 use std::path::Path;
@@ -240,7 +240,7 @@ where
     let cancelled = Arc::new(AtomicBool::new(false));
     let _cancel_on_drop = CancelOnDrop(cancelled.clone());
 
-    info!("HTTP API transcription {}: starting", short_id);
+    debug!("HTTP API transcription {}: starting", short_id);
     let started = std::time::Instant::now();
 
     let app = state.app.clone();

@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useEffect, useState } from 'react';
+import { logWarn } from '@/components/lib/log';
 
 interface Statistic {
     writing_speed_wpm: number;
@@ -19,10 +20,10 @@ export const useGetStatistic = () => {
             setStatistic(stats);
         };
 
-        fetchStatistic().catch((e) => console.error('Failed to load usage stats:', e));
+        fetchStatistic().catch((e) => logWarn('Failed to load usage stats', e));
 
         const unlisten = listen('stats_updated', () => {
-            fetchStatistic().catch((e) => console.error('Failed to load usage stats:', e));
+            fetchStatistic().catch((e) => logWarn('Failed to load usage stats', e));
         });
 
         return () => {

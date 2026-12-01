@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use log::info;
+use log::debug;
 use rcgen::{CertificateParams, KeyPair, SanType};
 use std::path::PathBuf;
 use time::OffsetDateTime;
@@ -23,12 +23,12 @@ pub fn ensure_cert(app: &tauri::AppHandle) -> Result<(PathBuf, PathBuf)> {
             .unwrap_or(true);
 
     if !needs_regen {
-        info!("Reusing existing SmartMic TLS certificate");
+        debug!("Reusing existing SmartMic TLS certificate");
         return Ok((cert_path, key_path));
     }
 
     // Generate new certificate
-    info!("Generating new SmartMic TLS certificate");
+    debug!("Generating new SmartMic TLS certificate");
     let local_ip = local_ip_address::local_ip()
         .map(|ip| ip.to_string())
         .unwrap_or_else(|_| "127.0.0.1".to_string());

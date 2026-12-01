@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useAutoInsertState = () => {
     const [autoInsert, setAutoInsert] = useState<boolean>(true);
@@ -13,7 +14,7 @@ export const useAutoInsertState = () => {
             const settings = await invoke<AppSettings>('get_all_settings');
             setAutoInsert(settings.auto_insert);
         } catch (error) {
-            console.error('Failed to load automatic insert state:', error);
+            logWarn('Failed to load automatic insert state', error);
         }
     };
 
@@ -26,7 +27,7 @@ export const useAutoInsertState = () => {
             setAutoInsert(enabled);
             await invoke('set_auto_insert', { enabled });
         } catch (error) {
-            console.error('Failed to set automatic insert:', error);
+            logError('Failed to set automatic insert', error);
             toast.error(t('Failed to save automatic insert setting'));
             setAutoInsert(!enabled);
         }

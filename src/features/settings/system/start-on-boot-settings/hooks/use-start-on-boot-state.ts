@@ -2,6 +2,7 @@ import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useStartOnBootState = () => {
     const [isAutostartEnabled, setIsAutostartEnabled] = useState(false);
@@ -12,7 +13,7 @@ export const useStartOnBootState = () => {
             const enabled = await isEnabled();
             setIsAutostartEnabled(enabled);
         } catch (error) {
-            console.error('Failed to load autostart status:', error);
+            logWarn('Failed to load autostart status', error);
         }
     };
 
@@ -30,7 +31,7 @@ export const useStartOnBootState = () => {
             setIsAutostartEnabled(checked);
         } catch (error) {
             toast.error(t('Failed to set "Start on boot"'));
-            console.error(error);
+            logError('Failed to set start on boot', error);
         }
     };
 

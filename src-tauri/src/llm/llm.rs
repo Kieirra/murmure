@@ -10,7 +10,7 @@ use crate::llm::types::{
     OllamaModel, OllamaOptions, OllamaPullRequest, OllamaPullResponse, OllamaTagsResponse,
     OpenAIChatMessage, OpenAIChatRequest, OpenAIChatResponse, OpenAIModelsResponse,
 };
-use log::warn;
+use log::{debug, warn};
 use std::sync::LazyLock;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
@@ -579,7 +579,7 @@ pub fn switch_active_mode_silent(app: &AppHandle, index: usize) {
 fn switch_active_mode_internal(app: &AppHandle, index: usize, flash: bool) {
     let mut settings = load_llm_connect_settings(app);
     if !settings.is_enabled() {
-        warn!(
+        debug!(
             "LLM Connect disabled: switch_active_mode({}) ignored",
             index
         );

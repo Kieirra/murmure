@@ -1,4 +1,4 @@
-use log::{info, warn};
+use log::warn;
 use std::fs::{self, OpenOptions};
 use std::path::Path;
 use std::time::Duration;
@@ -34,7 +34,7 @@ pub fn spawn<R: Runtime>(app: &AppHandle<R>) {
         }
 
         match reset_log_file(&path) {
-            Ok(()) => info!("Log file reset after reaching {} bytes", size),
+            Ok(()) => warn!("Log file reset after reaching {} bytes", size),
             Err(e) => warn!("Log watchdog: cannot reset the log file: {}", e),
         }
     });

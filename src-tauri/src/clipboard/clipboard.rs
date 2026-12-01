@@ -2,9 +2,9 @@ use super::snapshot::ClipboardSnapshot;
 use crate::settings;
 use crate::settings::PasteMethod;
 use enigo::{Key, Keyboard};
+use log::debug;
 #[cfg(target_os = "linux")]
 use log::warn;
-use log::{debug, info};
 #[cfg(target_os = "linux")]
 use std::process::{Command, Stdio};
 #[cfg(target_os = "linux")]
@@ -96,7 +96,7 @@ pub(crate) fn write_clipboard(text: &str, app_handle: &tauri::AppHandle) -> Resu
             if is_wl_copy_available() {
                 match wl_copy_bytes(text.as_bytes(), None) {
                     Ok(()) => {
-                        info!("Clipboard written via wl-copy ({} bytes)", text.len());
+                        debug!("Clipboard written via wl-copy ({} bytes)", text.len());
                         return Ok(());
                     }
                     Err(e) => {
@@ -224,11 +224,7 @@ pub(crate) fn wl_paste_bytes(mime: &str) -> Result<Vec<u8>, String> {
 
     match output.status.success() {
         true => Ok(output.stdout),
-        false => {
-            let error = format!("exited with status {:?}", output.status.code());
-            warn!("wl-paste failed for {}: {}", mime, error);
-            Err(error)
-        }
+        false => Err(format!("exited with status {:?}", output.status.code())),
     }
 }
 

@@ -21,6 +21,7 @@ import {
 } from '../../import-export.helpers';
 import { FormattingSettings } from '@/features/personalize/formatting-rules/types';
 import { LLMConnectSettings } from '@/features/extensions/llm-connect/hooks/use-llm-connect';
+import { logError } from '@/components/lib/log';
 
 interface PreloadedData {
     allSettings: AppSettings | null;
@@ -166,6 +167,7 @@ export const useExport = () => {
 
             toast.success(t('Configuration exported to {{path}}.', { path: filePath }), { autoClose: 3000 });
         } catch (error) {
+            logError('Failed to export configuration', error);
             toast.error(t('Failed to export configuration.') + ': ' + String(error));
         } finally {
             setIsExporting(false);

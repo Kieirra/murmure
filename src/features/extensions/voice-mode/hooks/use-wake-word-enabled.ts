@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useEffect, useState } from 'react';
+import { logError, logWarn } from '@/components/lib/log';
 
 export const useWakeWordEnabled = () => {
     const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -9,7 +10,7 @@ export const useWakeWordEnabled = () => {
         invoke<boolean>('get_wake_word_enabled')
             .then(setEnabled)
             .catch((err) => {
-                console.error('Failed to load wake word enabled:', err);
+                logWarn('Failed to load wake word enabled', err);
                 setEnabled(false);
             });
     }, []);
@@ -28,7 +29,7 @@ export const useWakeWordEnabled = () => {
             await invoke('set_wake_word_enabled', { enabled: value });
             setEnabled(value);
         } catch (err) {
-            console.error('Failed to set wake word enabled:', err);
+            logError('Failed to set wake word enabled', err);
         }
     };
 

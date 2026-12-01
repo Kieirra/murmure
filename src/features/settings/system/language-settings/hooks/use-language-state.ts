@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation, i18n } from '@/i18n';
+import { logError } from '@/components/lib/log';
 
 const SUPPORTED_LANGUAGES = [
     { code: 'en', label: 'English' },
@@ -22,12 +23,7 @@ export const useLanguageState = () => {
             const normalize = (code: string) => code.split('-')[0];
             const browserLang = navigator?.language ?? navigator?.languages?.[0] ?? '';
             const detected = browserLang ? normalize(browserLang) : '';
-            console.log('detected', detected);
-            let target = 'en';
-            if (SUPPORTED_LANGUAGES.some((lang) => lang.code === detected)) {
-                target = detected;
-                console.log('target', target);
-            }
+            const target = SUPPORTED_LANGUAGES.some((lang) => lang.code === detected) ? detected : 'en';
             if (target !== i18n.language) {
                 i18n.changeLanguage(target);
             }
@@ -44,7 +40,7 @@ export const useLanguageState = () => {
                 const savedLang = await invoke<string>('get_current_language');
                 applyLanguage(savedLang || 'default');
             } catch (error) {
-                console.error('Failed to load language:', error);
+                logError('Failed to load language', error);
                 toast.error(t('Failed to load language'));
             }
         };
@@ -56,7 +52,7 @@ export const useLanguageState = () => {
             await invoke('set_current_language', { lang });
             applyLanguage(lang);
         } catch (error) {
-            console.error('Failed to save language:', error);
+            logError('Failed to save language', error);
             toast.error(t('Failed to save language'));
         }
     };

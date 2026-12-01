@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use log::info;
+use log::debug;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::types::{ImportStrategy, MurmureExportData};
@@ -380,13 +380,13 @@ pub fn apply_hot_reload_side_effects(app: &AppHandle) {
             let _ = app.emit("dictionary:updated", ());
         }
         Err(e) => {
-            log::error!("Failed to reload dictionary after CLI import: {}", e);
+            log::warn!("Failed to reload dictionary after CLI import: {}", e);
         }
     }
 
     let _ = app.emit("config-imported", ());
 
-    info!("Hot-reload side effects applied after CLI import");
+    debug!("Hot-reload side effects applied after CLI import");
 }
 
 #[cfg(test)]

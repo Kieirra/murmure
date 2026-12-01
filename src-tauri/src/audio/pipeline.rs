@@ -9,7 +9,7 @@ use crate::history;
 use crate::llm::{ApiLlmRequest, ApiLlmTranscription};
 use crate::stats;
 use anyhow::Result;
-use log::{debug, error, warn};
+use log::{debug, error, trace, warn};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -75,14 +75,14 @@ pub fn process_chunk(app: &AppHandle, samples: Vec<f32>, sample_rate: u32) -> Ch
                 // 4. Dictionary correction
                 let corrected =
                     correct_transcription(trimmed, &dictionary, &result.word_confidences);
-                if log::log_enabled!(log::Level::Debug) {
+                if log::log_enabled!(log::Level::Trace) {
                     let confidences = crate::dictionary::confidence_map(&result.word_confidences);
                     for candidate in crate::dictionary::fuzzy_correction_candidates(
                         trimmed,
                         &dictionary,
                         &confidences,
                     ) {
-                        debug!("FZCAND {}", candidate);
+                        trace!("FZCAND {}", candidate);
                     }
                 }
                 ChunkOutcome::Text {
@@ -247,7 +247,7 @@ fn apply_llm_processing_with_error(
     mode: RecordingMode,
     is_cancelled: &dyn Fn() -> bool,
 ) -> Result<(String, Option<String>)> {
-    let (outcome, step) = match mode {
+    let outcome = match mode {
         RecordingMode::Command => {
             debug!("Processing audio in Command mode");
             let selected_text = match crate::clipboard::get_selected_text(app) {
@@ -257,36 +257,27 @@ fn apply_llm_processing_with_error(
                     None
                 }
                 Err(e) => {
-                    error!("Failed to capture selected text in command mode: {}", e);
+                    warn!("Failed to capture selected text in command mode: {}", e);
                     None
                 }
             };
             let (system_prompt, user_prompt) =
                 crate::llm::build_command_prompts(&text, selected_text);
-            (
-                tauri::async_runtime::block_on(crate::llm::unless_cancelled(
-                    crate::llm::process_voice_command(app, system_prompt, user_prompt),
-                    is_cancelled,
-                )),
-                "Command LLM processing",
-            )
-        }
-        RecordingMode::Llm => (
             tauri::async_runtime::block_on(crate::llm::unless_cancelled(
-                crate::llm::post_process_with_llm(app, text.clone(), false),
+                crate::llm::process_voice_command(app, system_prompt, user_prompt),
                 is_cancelled,
-            )),
-            "LLM post-processing",
-        ),
+            ))
+        }
+        RecordingMode::Llm => tauri::async_runtime::block_on(crate::llm::unless_cancelled(
+            crate::llm::post_process_with_llm(app, text.clone(), false),
+            is_cancelled,
+        )),
         RecordingMode::Standard => return Ok((text, None)),
     };
     match outcome {
         None => Ok((text, None)),
         Some(Ok(response)) => Ok((response, None)),
-        Some(Err(e)) => {
-            warn!("{} failed: {}. Using original transcription.", step, e);
-            Ok((text, Some(e)))
-        }
+        Some(Err(e)) => Ok((text, Some(e))),
     }
 }
 
@@ -294,15 +285,22 @@ fn apply_llm_processing_with_mode(
     app: &AppHandle,
     text: String,
     mode: RecordingMode,
-) -> Result<String> {
-    let (result, _) = apply_llm_processing_with_error(app, text, mode, &|| false)?;
-    Ok(result)
+) -> Result<(String, bool)> {
+    let (result, llm_error) = apply_llm_processing_with_error(app, text, mode, &|| false)?;
+    let llm_failed = llm_error.is_some();
+    if let Some(e) = llm_error {
+        warn!(
+            "LLM post-processing failed, using the original transcription: {}",
+            e
+        );
+    }
+    Ok((result, llm_failed))
 }
 
 /// Apply the active LLM mode's prompt to already-transcribed text, once.
 /// SmartMic uses this to run the prompt on the full joined transcription
 /// instead of per chunk (which would concatenate independent LLM outputs).
-pub fn apply_llm_to_full_text(app: &AppHandle, text: String) -> Result<String> {
+pub fn apply_llm_to_full_text(app: &AppHandle, text: String) -> Result<(String, bool)> {
     apply_llm_processing_with_mode(app, text, RecordingMode::Llm)
 }
 
@@ -318,31 +316,19 @@ fn apply_formatting_rules(app: &AppHandle, text: String) -> String {
 
 fn save_stats_and_history(app: &AppHandle, file_path: &Path, text: &str) -> Result<()> {
     // Calculate duration and size
-    let (duration_seconds, wav_size_bytes) = match hound::WavReader::open(file_path) {
-        Ok(reader) => {
-            let spec = reader.spec();
-            let total_samples = reader.duration() as f64;
-            let seconds = if spec.sample_rate > 0 {
-                total_samples / (spec.sample_rate as f64)
-            } else {
-                0.0
-            };
-            let size = std::fs::metadata(file_path).map(|m| m.len()).unwrap_or(0);
-            (seconds, size)
-        }
-        Err(_) => (0.0, 0),
-    };
+    let duration_seconds = crate::audio::helpers::wav_duration_secs(file_path);
+    let wav_size_bytes = std::fs::metadata(file_path).map(|m| m.len()).unwrap_or(0);
 
     let word_count: u64 = text.split_whitespace().filter(|s| !s.is_empty()).count() as u64;
 
     if let Err(e) = history::add_transcription(app, text.to_string()) {
-        error!("Failed to save to history: {}", e);
+        warn!("Failed to save to history: {}", e);
     }
 
     if let Err(e) =
         stats::add_transcription_session(app, word_count, duration_seconds, wav_size_bytes)
     {
-        error!("Failed to save stats session: {}", e);
+        warn!("Failed to save stats session: {}", e);
     }
 
     Ok(())
@@ -373,7 +359,7 @@ pub fn process_recording_from_samples(
     let text = apply_dictionary_correction(app, text, &result.word_confidences)?;
 
     // 4. LLM post-processing (pass mode directly, no global state mutation)
-    let llm_text = apply_llm_processing_with_mode(app, text, mode)?;
+    let (llm_text, _) = apply_llm_processing_with_mode(app, text, mode)?;
 
     // 5. Formatting rules
     let final_text = apply_formatting_rules(app, llm_text);

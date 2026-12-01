@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { logError } from '@/components/lib/log';
 
 const COPIED_FEEDBACK_DURATION_MS = 2000;
 
@@ -26,7 +27,7 @@ export const useCopyFeedback = (text: string) => {
                 timeoutRef.current = null;
             }, COPIED_FEEDBACK_DURATION_MS);
         } catch (err) {
-            console.error('Failed to copy CLI command:', err);
+            logError('Failed to copy CLI command', err);
         }
     };
 

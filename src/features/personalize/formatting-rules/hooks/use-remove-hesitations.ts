@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from '@/i18n';
 import { AppSettings } from '@/features/settings/settings.types';
+import { logError } from '@/components/lib/log';
 
 export const useRemoveHesitations = () => {
     const [removeHesitations, setRemoveHesitations] = useState<boolean>(false);
@@ -18,7 +19,8 @@ export const useRemoveHesitations = () => {
         try {
             setRemoveHesitations(enabled);
             await invoke('set_remove_hesitations', { enabled });
-        } catch {
+        } catch (error) {
+            logError('Failed to save hesitation setting', error);
             toast.error(t('Failed to save hesitation setting'));
             setRemoveHesitations(!enabled);
         }
