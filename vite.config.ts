@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import checker from 'vite-plugin-checker';
 import { resolve } from 'node:path';
 
@@ -11,11 +10,6 @@ const host = process.env.TAURI_DEV_HOST;
 // https://vite.dev/config/
 export default defineConfig(() => ({
     plugins: [
-        tanstackRouter({
-            target: 'react',
-            autoCodeSplitting: true,
-            enableRouteGeneration: false,
-        }),
         react(),
         tailwindcss(),
         checker({
@@ -26,8 +20,8 @@ export default defineConfig(() => ({
     build: {
         rollupOptions: {
             input: {
-                main: resolve(__dirname, 'index.html'),
-                overlay: resolve(__dirname, 'src/overlay/index.html'),
+                main: resolve(import.meta.dirname, 'index.html'),
+                overlay: resolve(import.meta.dirname, 'src/overlay/index.html'),
             },
         },
     },

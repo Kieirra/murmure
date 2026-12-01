@@ -1,5 +1,6 @@
 use super::types::{FormattingSettings, MatchMode};
 use regex::Regex;
+use text2num::lang::Portuguese;
 use text2num::{replace_numbers_in_text, Language};
 
 /// Apply short text correction: for transcriptions with word count <= max_words,
@@ -95,7 +96,7 @@ fn convert_text_numbers(text: &str, language: &str, threshold: f64) -> String {
         "it" => Language::italian(),
         "es" => Language::spanish(),
         "nl" => Language::dutch(),
-        "pt" => Language::portuguese(),
+        "pt" => Language::Portuguese(Portuguese::default()),
         _ => Language::english(),
     };
     replace_numbers_in_text(text, &lang, threshold)
@@ -337,5 +338,10 @@ mod tests {
     fn smart_mode_strips_trailing_punctuation() {
         let result = apply_custom_rule("hello world.", "world", "earth", &MatchMode::Smart);
         assert_eq!(result, "hello earth");
+    }
+
+    #[test]
+    fn should_convert_number_words_to_digits_when_language_is_portuguese() {
+        assert_eq!(convert_text_numbers("vinte e um", "pt", 0.0), "21");
     }
 }

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { Heart, Github, Star, ExternalLink as ExternalLinkIcon } from 'lucide-react';
+import { Heart, Star, ExternalLink as ExternalLinkIcon } from 'lucide-react';
+import { Github } from '@lobehub/icons';
 import StarryBackground from './starry-background/starry-background';
 import { ExternalLink } from '@/components/external-link';
 import { useGetVersion } from '../layout/hooks/use-get-version';

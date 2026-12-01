@@ -46,7 +46,7 @@ text2num = "2.6.2"
 axum = { version = "0.8", features = ["multipart", "ws"] }
 hyper = "1"
 uuid = { version = "1", features = ["v4"] }
-tauri-plugin-dialog = "~2.6"
+tauri-plugin-dialog = "~2.9"
 chrono = { version = "0.4", features = ["clock"] }
 tauri-plugin-store = "2"
 tauri-plugin-log = "2"
@@ -54,14 +54,14 @@ unicode-normalization = "0.1"
 strsim = "0.11"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
 url = "2"
-qrcode = "0.14"
-rcgen = "0.13"
+qrcode = "0.15"
+rcgen = "0.14"
 time = "0.3"
 rustls = { version = "0.23", features = ["ring"] }
-axum-server = { version = "0.7", features = ["tls-rustls"] }
+axum-server = { version = "0.9", features = ["tls-rustls"] }
 socket2 = "0.6"
 local-ip-address = "0.6"
-base64 = "0.22"
+base64 = "0.23"
 hostname = "0.4"
 rubato = "3.0.0"
 
@@ -83,12 +83,12 @@ input-linux = "0.7"
 # does not carry a hard DT_NEEDED. Lets the .deb install on systems
 # without libgtk-layer-shell0 (Ubuntu/GNOME) and falls back to the
 # native Tauri overlay positioning.
-libloading = "0.8"
+libloading = "0.9"
 # gtk + glib: needed to convert tauri::WebviewWindow::gtk_window() into
 # a raw *mut GtkWindow pointer passed to the dlopen'd symbols. These
 # crates are already transitively present via tauri.
-gtk = "0.18"
-glib = "0.18"
+gtk = "0.19"
+glib = "0.22"
 # Rust binding to libxkbcommon, used to compile a keymap for the active
 # layout and build a char -> (evdev_keycode, needs_shift) table for the
 # Direct paste mode. libxkbcommon is ubiquitous on Wayland systems so
@@ -110,8 +110,8 @@ objc2-foundation = "0.3"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # windows (not windows-sys): COM interface wrappers for the WASAPI endpoint
-# volume. Already resolved to 0.61.3 transitively through Tauri.
-windows = { version = "0.61", features = [
+# volume. Already resolved to 0.62.2 transitively through Tauri.
+windows = { version = "0.62", features = [
     "Win32_Media_Audio",
     "Win32_Media_Audio_Endpoints",
     "Win32_System_Com",

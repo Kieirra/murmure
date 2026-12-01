@@ -64,8 +64,10 @@ unsafe fn load_symbol<T: Copy>(library: &Library, name: &[u8]) -> Option<T> {
         Err(err) => {
             let pretty = String::from_utf8_lossy(name);
             warn!(
-                "{} loaded but symbol `{}` missing: {}",
-                LIB_SONAME, pretty, err
+                "{} loaded but symbol `{}` missing: {:#}",
+                LIB_SONAME,
+                pretty,
+                anyhow::Error::from(err)
             );
             None
         }
@@ -76,7 +78,11 @@ fn try_load() -> Option<LayerShellLib> {
     let library = match unsafe { Library::new(LIB_SONAME) } {
         Ok(lib) => lib,
         Err(err) => {
-            debug!("{} not loadable: {}", LIB_SONAME, err);
+            debug!(
+                "{} not loadable: {:#}",
+                LIB_SONAME,
+                anyhow::Error::from(err)
+            );
             return None;
         }
     };
