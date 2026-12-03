@@ -13,6 +13,8 @@ interface LLMAdvancedSettingsProps {
     onInstallModel: () => void;
     remoteUrl: string;
     onRemoteUrlChange: (url: string) => void;
+    remoteReasoningEffort: string;
+    onRemoteReasoningEffortChange: (effort: string) => void;
     onTestRemoteConnection: (url: string) => Promise<number>;
     remoteConnectionStatus: ConnectionStatus;
     onApiKeyChange: (apiKey: string) => Promise<void>;
@@ -27,6 +29,8 @@ export const LLMAdvancedSettings = ({
     onInstallModel,
     remoteUrl,
     onRemoteUrlChange,
+    remoteReasoningEffort,
+    onRemoteReasoningEffortChange,
     onTestRemoteConnection,
     remoteConnectionStatus,
     onApiKeyChange,
@@ -108,6 +112,8 @@ export const LLMAdvancedSettings = ({
                         onApiKeyBlur={handleApiKeyBlur}
                         showApiKey={showApiKey}
                         onToggleShowApiKey={toggleShowApiKey}
+                        reasoningEffort={remoteReasoningEffort}
+                        onReasoningEffortChange={onRemoteReasoningEffortChange}
                     />
                 </>
             )}

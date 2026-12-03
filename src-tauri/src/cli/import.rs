@@ -292,6 +292,12 @@ fn apply_llm_connect(
                 imported.remote_url.clone()
             };
 
+            let remote_reasoning_effort = if imported.remote_reasoning_effort.is_empty() {
+                current.remote_reasoning_effort.clone()
+            } else {
+                imported.remote_reasoning_effort.clone()
+            };
+
             let command = if has_command_key {
                 imported.command.clone()
             } else {
@@ -308,6 +314,7 @@ fn apply_llm_connect(
                 enabled: merge_enabled(current.enabled, &imported, has_enabled_key),
                 remote_url,
                 remote_privacy_acknowledged: imported.remote_privacy_acknowledged,
+                remote_reasoning_effort,
                 command,
             };
             crate::llm::helpers::save_llm_connect_settings(app, &settings)?;
