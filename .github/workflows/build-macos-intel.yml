@@ -71,23 +71,23 @@ jobs:
             - name: Add Intel Rust target
               run: rustup target add x86_64-apple-darwin
 
-            - name: Cache ONNX Runtime 1.23.2 (Intel)
+            - name: Cache ONNX Runtime 1.31.0 (Intel)
               id: ort-cache
               uses: actions/cache@v4
               with:
-                  path: ${{ runner.temp }}/onnxruntime-osx-x86_64-1.23.2
-                  key: ort-1.23.2-osx-x86_64-${{ hashFiles('.github/ort/*.patch') }}
+                  path: ${{ runner.temp }}/onnxruntime-osx-x86_64-1.31.0
+                  key: ort-1.31.0-osx-x86_64
 
-            - name: Build ONNX Runtime 1.23.2 (Intel)
+            - name: Build ONNX Runtime 1.31.0 (Intel)
               if: steps.ort-cache.outputs.cache-hit != 'true'
               shell: bash
               run: |
                   set -euo pipefail
-                  version="1.23.2"
+                  version="1.31.0"
                   src="$RUNNER_TEMP/ort-src"
                   build="$RUNNER_TEMP/ort-build"
                   dest="$RUNNER_TEMP/onnxruntime-osx-x86_64-${version}"
-                  commit="a83fc4d58cb48eb68890dd689f94f28288cf2278"
+                  commit="402979ac1bef89dcd55add41eaa7277c407599eb"
                   export GIT_TERMINAL_PROMPT=0
                   git init -q "$src"
                   fetched=false
@@ -107,7 +107,6 @@ jobs:
                     echo "::error::ONNX Runtime source is not commit $commit"
                     exit 1
                   fi
-                  git -C "$src" apply "$GITHUB_WORKSPACE/.github/ort/0001-mlas-avx2-without-avxvnni.patch"
                   cd "$src"
                   python3 tools/ci_build/build.py --build_dir "$build" --config Release --build_shared_lib --parallel \
                     --skip_tests --skip_submodule_sync --compile_no_warning_as_error \
@@ -130,7 +129,7 @@ jobs:
               shell: bash
               run: |
                   set -euo pipefail
-                  version="1.23.2"
+                  version="1.31.0"
                   dest="$RUNNER_TEMP/onnxruntime-osx-x86_64-${version}"
                   echo "ORT_LIB_LOCATION=$dest/lib" >> "$GITHUB_ENV"
                   echo "ORT_PREFER_DYNAMIC_LINK=1" >> "$GITHUB_ENV"
@@ -147,10 +146,10 @@ jobs:
                       END { printf "%d %d\n", symbols, hits }'
                   }
 
-                  version="1.23.2"
+                  reference_version="1.23.2"
                   reference_dir="$(mktemp -d)"
                   curl --proto '=https' --fail -L -o "$reference_dir/ort.nupkg" \
-                    "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${version}/microsoft.ml.onnxruntime.${version}.nupkg"
+                    "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${reference_version}/microsoft.ml.onnxruntime.${reference_version}.nupkg"
                   echo "25fe172f7fcdf34f2b5b02c8b997f6b88abc282956849d4af4335af23d0c4e4a  $reference_dir/ort.nupkg" | shasum -a 256 -c -
                   unzip -j "$reference_dir/ort.nupkg" "runtimes/osx-x64/native/libonnxruntime.dylib" -d "$reference_dir"
 
@@ -256,7 +255,7 @@ jobs:
                   fi
                   bin="$app/Contents/MacOS/murmure"
                   file "$bin"
-                  file "$app/Contents/Frameworks/libonnxruntime.1.23.2.dylib"
+                  file "$app/Contents/Frameworks/libonnxruntime.1.31.0.dylib"
 
                   if command -v timeout >/dev/null 2>&1; then
                     timeout 600 arch -x86_64 "$bin" transcribe "$RUNNER_TEMP/smoke.wav" --no-dictionary -v \

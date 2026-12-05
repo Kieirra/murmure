@@ -1,4 +1,5 @@
 use ndarray::Array3;
+use ort::session::builder::SessionBuilder;
 use ort::session::Session;
 use serde::{Deserialize, Serialize};
 use tokenizers::Tokenizer;
@@ -31,6 +32,12 @@ pub enum ParakeetError {
     OutputNotFound(String),
     #[error("Failed to get tensor shape for input: {0}")]
     TensorShape(String),
+}
+
+impl From<ort::Error<SessionBuilder>> for ParakeetError {
+    fn from(error: ort::Error<SessionBuilder>) -> Self {
+        ParakeetError::Ort(error.into())
+    }
 }
 
 pub struct ParakeetModel {

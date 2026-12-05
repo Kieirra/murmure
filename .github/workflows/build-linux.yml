@@ -55,13 +55,13 @@ jobs:
                     unzip \
                     rpm
 
-            - name: Download ONNX Runtime 1.23.2 (Linux)
+            - name: Download ONNX Runtime 1.31.0 (Linux)
               shell: bash
               run: |
                   set -euo pipefail
-                  version="1.23.2"
+                  version="1.31.0"
                   url="https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${version}/microsoft.ml.onnxruntime.${version}.nupkg"
-                  sha256="25fe172f7fcdf34f2b5b02c8b997f6b88abc282956849d4af4335af23d0c4e4a"
+                  sha256="7e35fdb4f5adb62f01e60798e2e5ed05108f5fbbe1cca03fbcc37903cf7c5e3b"
                   tmp="$(mktemp --suffix=.nupkg)"
                   curl --proto '=https' --fail -L -o "$tmp" "$url"
                   echo "${sha256}  ${tmp}" | sha256sum -c -

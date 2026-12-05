@@ -1,8 +1,9 @@
 use ndarray::{Array, Array1, Array2, ArrayD, ArrayViewD, IxDyn};
-use once_cell::sync::Lazy;
+use once_cell::sync::{Lazy, OnceCell};
+use ort::environment::Environment;
 use ort::ep::CPU;
 use ort::inputs;
-use ort::session::builder::GraphOptimizationLevel;
+use ort::session::builder::{AutoDevicePolicy, GraphOptimizationLevel};
 use ort::session::Session;
 use ort::value::TensorRef;
 use regex::Regex;
@@ -99,6 +100,8 @@ fn top_k_threshold(logits: &[f32], k: usize) -> f32 {
 
 static DECODE_SPACE_RE: Lazy<Result<Regex, regex::Error>> =
     Lazy::new(|| Regex::new(r"\A\s|\s\B|(\s)\b"));
+
+static ORT_ENVIRONMENT: OnceCell<Environment> = OnceCell::new();
 
 fn softmax_prob(logits: &[f32], token: usize) -> f32 {
     let target = match logits.get(token) {
@@ -312,9 +315,11 @@ impl ParakeetModel {
             regular_name
         };
 
-        let mut builder = Session::builder()?
+        let environment = ORT_ENVIRONMENT.get_or_try_init(|| ort::init().build())?;
+        let mut builder = Session::builder(environment)?
             .with_config_entry("session.log_severity_level", "3")?
             .with_optimization_level(GraphOptimizationLevel::Level3)?
+            .with_auto_device(AutoDevicePolicy::PreferCPU)?
             .with_execution_providers(providers)?
             .with_memory_pattern(false)?
             .with_parallel_execution(false)?;

@@ -126,6 +126,7 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [x] feat(logs): rework logs verbose level
 - [x] chore(deps): Update dependencies to fix security vulnerabilities
 - [x] fix(linux): Upgrade Tauri to 2.12 to fix the minimize, maximize and close buttons on Wayland https://github.com/Kieirra/murmure/issues/502
+- [x] chore(deps): Upgrade ONNX Runtime to 1.31 on every platform, macOS Intel included, so dependencies and Rust are no longer locked to old versions
 - [ ] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
 
 ### Backlog
