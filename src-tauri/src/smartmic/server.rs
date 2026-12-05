@@ -93,6 +93,9 @@ pub async fn start_smartmic_server(
     let listener: std::net::TcpListener = socket.into();
     listener.set_nonblocking(true)?;
 
+    let server =
+        axum_server::from_tcp_rustls(listener, rustls_config)?.serve(router.into_make_service());
+
     info!(
         "SmartMic HTTPS server listening on https://{}:{}",
         local_ip, port
@@ -104,9 +107,6 @@ pub async fn start_smartmic_server(
 
     let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
     smartmic_state.set_shutdown_sender(shutdown_tx);
-
-    let server =
-        axum_server::from_tcp_rustls(listener, rustls_config).serve(router.into_make_service());
 
     tokio::select! {
         result = server => {

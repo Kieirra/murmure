@@ -105,7 +105,7 @@ pub fn cleanup_recordings(app: &tauri::AppHandle) -> Result<()> {
                     Some((modified, entry.path()))
                 })
                 .collect();
-        recordings.sort_by(|a, b| b.0.cmp(&a.0));
+        recordings.sort_by_key(|recording| std::cmp::Reverse(recording.0));
         for (_, path) in recordings.into_iter().skip(KEPT_RECORDINGS) {
             if let Err(e) = std::fs::remove_file(&path) {
                 warn!("Failed to delete old recording {}: {}", path.display(), e);

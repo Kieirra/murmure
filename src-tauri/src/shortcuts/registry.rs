@@ -83,7 +83,7 @@ impl ShortcutRegistry {
 
         // Sort bindings by key count descending so that more specific shortcuts
         // (e.g. Ctrl+A+Space) are matched before less specific ones (e.g. Ctrl+Space)
-        bindings.sort_by(|a, b| b.keys.len().cmp(&a.keys.len()));
+        bindings.sort_by_key(|binding| std::cmp::Reverse(binding.keys.len()));
 
         Self { bindings }
     }
@@ -136,7 +136,7 @@ impl ShortcutRegistryState {
         }
         registry
             .bindings
-            .sort_by(|a, b| b.keys.len().cmp(&a.keys.len()));
+            .sort_by_key(|binding| std::cmp::Reverse(binding.keys.len()));
     }
 
     pub fn set_activation_mode(&self, mode: ActivationMode) {
@@ -204,9 +204,11 @@ mod tests {
 
     #[test]
     fn from_settings_skips_empty_shortcut() {
-        let mut settings = AppSettings::default();
-        settings.cancel_shortcut = String::new();
-        settings.record_shortcut = String::new();
+        let settings = AppSettings {
+            cancel_shortcut: String::new(),
+            record_shortcut: String::new(),
+            ..Default::default()
+        };
 
         let registry = ShortcutRegistry::from_settings(&settings);
 
@@ -228,8 +230,10 @@ mod tests {
 
     #[test]
     fn update_binding_inserts_when_action_absent() {
-        let mut settings = AppSettings::default();
-        settings.cancel_shortcut = String::new();
+        let settings = AppSettings {
+            cancel_shortcut: String::new(),
+            ..Default::default()
+        };
         let state = ShortcutRegistryState::new(ShortcutRegistry::from_settings(&settings));
         assert!(find(&state.0.read(), &ShortcutAction::CancelRecording).is_none());
 

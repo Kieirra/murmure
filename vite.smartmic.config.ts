@@ -4,10 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
 
 export default defineConfig({
-    root: resolve(__dirname, 'src/smartmic'),
+    root: resolve(import.meta.dirname, 'src/smartmic'),
     plugins: [react(), tailwindcss()],
     build: {
-        outDir: resolve(__dirname, 'src-tauri/resources/smartmic'),
+        outDir: resolve(import.meta.dirname, 'src-tauri/resources/smartmic'),
         emptyOutDir: true,
         rollupOptions: {
             output: {
@@ -18,7 +18,7 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            '@': resolve(__dirname, 'src'),
+            '@': resolve(import.meta.dirname, 'src'),
         },
     },
     base: './',

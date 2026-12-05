@@ -210,8 +210,10 @@ mod tests {
 
     #[test]
     fn empty_shortcut_survives_serde_round_trip() {
-        let mut settings = AppSettings::default();
-        settings.record_shortcut = String::new();
+        let settings = AppSettings {
+            record_shortcut: String::new(),
+            ..Default::default()
+        };
 
         let json = serde_json::to_string(&settings).unwrap();
         let parsed: AppSettings = serde_json::from_str(&json).unwrap();
