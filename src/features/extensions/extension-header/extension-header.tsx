@@ -4,7 +4,7 @@ import { useTranslation } from '@/i18n';
 import { Page } from '@/components/page';
 import { Typography } from '@/components/typography';
 import { Switch } from '@/components/switch';
-import { PALETTES, type ColorScheme } from '@/components/lib/color-scheme';
+import { ACCENT_COLORS, type ColorScheme } from '@/components/lib/color-scheme';
 
 interface ExtensionHeaderToggle {
     checked: boolean;
@@ -35,7 +35,7 @@ export const ExtensionHeader = ({
     badge,
 }: ExtensionHeaderProps) => {
     const { t } = useTranslation();
-    const accentColor = PALETTES[colorScheme].accent;
+    const accentColor = ACCENT_COLORS[colorScheme];
 
     return (
         <Page.Header>
@@ -44,7 +44,7 @@ export const ExtensionHeader = ({
                     <Icon className="w-6 h-6" style={{ color: accentColor }} />
                     {title}
                     {badge != null && (
-                        <span className="align-middle text-xs font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                        <span className="align-middle text-xs font-medium px-2 py-0.5 rounded-full bg-highlight-500/15 text-highlight-400 border border-highlight-500/30">
                             {badge}
                         </span>
                     )}

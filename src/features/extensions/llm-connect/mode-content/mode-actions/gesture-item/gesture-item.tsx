@@ -17,13 +17,13 @@ export const GestureItem = ({ icon: Icon, label, shortcut, benefit, steps }: Ges
 
     return (
         <div className="flex items-center gap-2">
-            <Icon className="w-4 h-4 shrink-0 text-sky-400" />
+            <Icon className="w-4 h-4 shrink-0 text-highlight-400" />
             <span className="text-sm font-medium text-foreground">{label}</span>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <button
                         type="button"
-                        className="text-muted-foreground hover:text-sky-400 transition-colors cursor-pointer"
+                        className="text-muted-foreground hover:text-highlight-400 transition-colors cursor-pointer"
                         aria-label={t('How does {{gesture}} work?', { gesture: label })}
                     >
                         <HelpCircle className="w-4 h-4" />

@@ -3,7 +3,7 @@ import { SettingsUI } from '@/components/settings-ui';
 import { Slider } from '@/components/slider';
 import { AudioLines, Mic, Timer, Zap } from 'lucide-react';
 import { useTranslation } from '@/i18n';
-import { PALETTES } from '@/components/lib/color-scheme';
+import { ACCENT_COLORS } from '@/components/lib/color-scheme';
 import { useLlmExtensionsEnabled } from '@/features/extensions/llm-connect/hooks/use-llm-extensions-enabled';
 import { ExtensionPageLayout } from '@/features/extensions/extension-page-layout/extension-page-layout';
 import { ExtensionHeader } from '@/features/extensions/extension-header/extension-header';
@@ -134,7 +134,7 @@ export const VoiceMode = () => {
                             defaultWord={commandDefault}
                             onReset={resetCommand}
                             icon={Zap}
-                            iconColor={PALETTES.command.accent}
+                            iconColor={ACCENT_COLORS.command}
                         />
                     </>
                 )}

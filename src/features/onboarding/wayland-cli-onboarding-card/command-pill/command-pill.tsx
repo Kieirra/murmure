@@ -24,7 +24,7 @@ export const CommandPill = ({ command }: CommandPillProps) => {
                 className="size-6"
                 data-testid={`cli-copy-${command}`}
             >
-                {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+                {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
             </Button>
         </span>
     );

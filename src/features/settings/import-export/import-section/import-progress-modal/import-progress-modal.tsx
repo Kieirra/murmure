@@ -13,7 +13,7 @@ const STATUS_TEXT_CLASSES: Record<ImportProgressStep['status'], string> = {
     pending: 'text-muted-foreground/50',
     in_progress: 'text-muted-foreground',
     done: 'text-muted-foreground',
-    error: 'text-red-400',
+    error: 'text-destructive',
 };
 
 interface ImportProgressModalProps {
@@ -39,16 +39,14 @@ export const ImportProgressModal = ({ open, steps, isComplete, hasError, onDone 
                     {steps.map((step) => (
                         <div key={step.label} className="flex items-center gap-3">
                             {step.status === 'in_progress' && (
-                                <Loader2 className="w-4 h-4 text-sky-400 animate-spin shrink-0" />
+                                <Loader2 className="w-4 h-4 text-highlight-400 animate-spin shrink-0" />
                             )}
-                            {step.status === 'done' && (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                            )}
+                            {step.status === 'done' && <CheckCircle2 className="w-4 h-4 text-success shrink-0" />}
                             {step.status === 'pending' && (
                                 <div className="w-4 h-4 rounded-full border border-border shrink-0" />
                             )}
                             {step.status === 'error' && (
-                                <div className="w-4 h-4 rounded-full bg-red-400 shrink-0" />
+                                <div className="w-4 h-4 rounded-full bg-destructive shrink-0" />
                             )}
                             <span className={clsx('text-sm', STATUS_TEXT_CLASSES[step.status])}>
                                 {step.label}
@@ -60,7 +58,7 @@ export const ImportProgressModal = ({ open, steps, isComplete, hasError, onDone 
                 <div className="flex justify-center items-center h-16">
                     <CheckCircle2
                         className={clsx(
-                            'w-16 h-16 text-emerald-400 transition-opacity',
+                            'w-16 h-16 text-success transition-opacity',
                             isComplete && !hasError ? 'opacity-100 animate-in zoom-in' : 'opacity-0'
                         )}
                     />
@@ -70,7 +68,7 @@ export const ImportProgressModal = ({ open, steps, isComplete, hasError, onDone 
                     <Button
                         onClick={onDone}
                         className={clsx(
-                            'bg-sky-600 hover:bg-sky-700 text-white transition-opacity',
+                            'bg-highlight-600 hover:bg-highlight-700 text-fill-foreground transition-opacity',
                             !(isComplete || hasError) && 'invisible pointer-events-none'
                         )}
                     >

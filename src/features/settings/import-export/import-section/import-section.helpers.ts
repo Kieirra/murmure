@@ -56,6 +56,9 @@ const applySettings = async (categories: ExportedCategories): Promise<void> => {
     if (settings.result_panel_duration_secs != null) {
         await invoke('set_result_panel_duration', { secs: settings.result_panel_duration_secs });
     }
+    if (settings.theme != null) {
+        await invoke('set_theme', { theme: settings.theme });
+    }
 };
 
 const applyVoiceMode = async (categories: ExportedCategories): Promise<void> => {

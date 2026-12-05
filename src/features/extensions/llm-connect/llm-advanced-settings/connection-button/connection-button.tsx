@@ -42,8 +42,7 @@ export const ConnectionButton = ({ isTesting, status, onClick, disabled, connect
             disabled={disabled || isTesting}
             className={clsx(
                 'whitespace-nowrap',
-                status === 'connected' &&
-                    'text-emerald-500 border-emerald-500/40 hover:border-emerald-500 hover:text-emerald-400'
+                status === 'connected' && 'text-success border-success/40 hover:border-success hover:text-success'
             )}
         >
             {renderContent()}

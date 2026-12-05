@@ -55,7 +55,7 @@ export const DictionaryToolbar = ({ onAdd }: DictionaryToolbarProps) => {
             </div>
             {containsDigit && (
                 <div
-                    className="flex items-start gap-1.5 text-xs text-yellow-300/90"
+                    className="flex items-start gap-1.5 text-xs text-warning"
                     data-testid="custom-dictionary-number-warning"
                 >
                     <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
@@ -73,7 +73,7 @@ export const DictionaryToolbar = ({ onAdd }: DictionaryToolbarProps) => {
             )}
             {hasMultipleSpaces && (
                 <div
-                    className="flex items-start gap-1.5 text-xs text-yellow-300/90"
+                    className="flex items-start gap-1.5 text-xs text-warning"
                     data-testid="custom-dictionary-space-warning"
                 >
                     <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />

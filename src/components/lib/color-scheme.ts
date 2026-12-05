@@ -20,3 +20,9 @@ export const PALETTES: Record<ColorScheme, { center: string; accent: string; mid
         edge: 'hsl(48, 95%, 50%)',
     },
 };
+
+export const ACCENT_COLORS: Record<ColorScheme, string> = {
+    standard: PALETTES.standard.accent,
+    llm: PALETTES.llm.accent,
+    command: 'var(--mode-command)',
+};

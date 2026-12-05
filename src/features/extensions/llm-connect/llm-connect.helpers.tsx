@@ -5,11 +5,11 @@ import { PROMPT_PRESETS, PromptPresetType } from './llm-connect.constants';
 export const getStatusIcon = (connectionStatus: ConnectionStatus) => {
     switch (connectionStatus) {
         case 'connected':
-            return <CheckCircle2 className="w-4 h-4 text-green-500" />;
+            return <CheckCircle2 className="w-4 h-4 text-success" />;
         case 'testing':
-            return <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />;
+            return <Loader2 className="w-4 h-4 text-highlight-500 animate-spin" />;
         case 'error':
-            return <AlertCircle className="w-4 h-4 text-red-500" />;
+            return <AlertCircle className="w-4 h-4 text-destructive" />;
         default:
             return <AlertCircle className="w-4 h-4 text-muted-foreground" />;
     }
@@ -31,9 +31,9 @@ export const getStatusText = (connectionStatus: ConnectionStatus, t: (key: strin
 export const getStatusColorStyles = (connectionStatus: ConnectionStatus) => {
     switch (connectionStatus) {
         case 'connected':
-            return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20';
+            return 'bg-success/10 text-success border-success/20';
         case 'error':
-            return 'bg-red-500/10 text-red-500 border-red-500/20';
+            return 'bg-destructive/10 text-destructive border-destructive/20';
         default:
             return 'bg-card text-muted-foreground border-border';
     }

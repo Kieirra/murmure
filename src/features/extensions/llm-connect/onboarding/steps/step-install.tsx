@@ -103,15 +103,14 @@ export const StepInstall = ({ onNext, testConnection }: StepInstallProps) => {
                             onClick={handleTest}
                             data-testid="llm-connect-test-button"
                             className={clsx(
-                                isConnected &&
-                                    'text-emerald-500 border-emerald-500/40 hover:border-emerald-500 hover:text-emerald-400'
+                                isConnected && 'text-success border-success/40 hover:border-success hover:text-success'
                             )}
                         >
                             {renderTestButtonContent()}
                         </Page.SecondaryButton>
 
                         {error && (
-                            <div className="flex items-center gap-2 text-red-400 text-sm animate-in fade-in slide-in-from-left-2">
+                            <div className="flex items-center gap-2 text-destructive text-sm animate-in fade-in slide-in-from-left-2">
                                 <AlertCircle className="w-4 h-4" />
                                 {error}
                             </div>

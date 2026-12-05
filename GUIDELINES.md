@@ -124,6 +124,7 @@ const Greeting = ({ name }: GreetingProps) => {
 - **UI Components**: Use shadcn/ui as the base component library.
 - **Styling**: Use Tailwind CSS utility classes for all styling. Avoid plain .css or .scss files for component-specific styles.
 - **Icons**: Use icons from the lucide-react library.
+- **Colors**: Use only the theme tokens defined in `src/tailwind.css` (`background`, `foreground`, `muted-foreground`, `highlight-*`, `success`, `warning`, `destructive`, `strong`, `fill-foreground`, `mode-*`…). Never use a raw Tailwind palette class (`text-sky-400`, `bg-zinc-800`, `text-white`) or a hardcoded color in a component, otherwise the light theme breaks. The only exceptions are the overlay (`src/overlay`), Smart Mic (`src/smartmic`), the About page, the overlay previews in the settings (`overlay-settings`, `overlay-preview`, `result-card-preview`, kept dark on purpose) and translucent black backdrops (`bg-black/N`, for example dialog and sheet overlays).
 
 > **Rationale**: This stack ensures a consistent, maintainable, and highly customizable design system with excellent performance.
 

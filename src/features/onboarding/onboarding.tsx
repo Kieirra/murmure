@@ -26,7 +26,7 @@ export const Onboarding = ({ recordShortcut }: { recordShortcut?: string }) => {
         return (
             <output
                 className={clsx(
-                    'block space-y-2 rounded-md border border-emerald-500/50 bg-emerald-500/10 p-2.5',
+                    'block space-y-2 rounded-md border border-success/50 bg-success/10 p-2.5',
                     'motion-safe:transition-[opacity,scale] motion-safe:duration-300',
                     'motion-safe:starting:scale-95 motion-safe:starting:opacity-0',
                     isSuccessLeaving && 'scale-95 opacity-0'
@@ -34,7 +34,7 @@ export const Onboarding = ({ recordShortcut }: { recordShortcut?: string }) => {
                 data-testid="onboarding-congrats"
             >
                 <div className="flex items-center gap-2">
-                    <PartyPopper className="size-4 shrink-0 text-emerald-400" />
+                    <PartyPopper className="size-4 shrink-0 text-success" />
                     <span className="text-sm font-medium text-foreground">{t('Well done!')}</span>
                     <Button
                         variant="subtle"
@@ -47,7 +47,7 @@ export const Onboarding = ({ recordShortcut }: { recordShortcut?: string }) => {
                         <X className="size-3.5" />
                     </Button>
                 </div>
-                <div className="h-1 rounded-full bg-emerald-500" />
+                <div className="h-1 rounded-full bg-success" />
                 <p className="text-xs text-muted-foreground">{t("You're all set to use Murmure everywhere.")}</p>
             </output>
         );
@@ -58,7 +58,10 @@ export const Onboarding = ({ recordShortcut }: { recordShortcut?: string }) => {
     }
 
     return (
-        <div className="rounded-md border border-sky-500/50 bg-surface p-2.5 space-y-2" data-testid="onboarding-todo">
+        <div
+            className="rounded-md border border-highlight-500/50 bg-surface p-2.5 space-y-2"
+            data-testid="onboarding-todo"
+        >
             <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground">{t('Getting started')}</span>
                 <span className="ml-auto text-xs text-muted-foreground" data-testid="onboarding-todo-count">
@@ -82,9 +85,9 @@ export const Onboarding = ({ recordShortcut }: { recordShortcut?: string }) => {
                 className={clsx(
                     'block h-1 w-full appearance-none overflow-hidden rounded-full border-0 bg-field',
                     '[&::-webkit-progress-bar]:bg-field',
-                    '[&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-sky-500',
+                    '[&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-highlight-500',
                     '[&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-300',
-                    '[&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-sky-500'
+                    '[&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-highlight-500'
                 )}
                 data-testid="onboarding-todo-progress"
             />

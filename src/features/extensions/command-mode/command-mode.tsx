@@ -79,7 +79,7 @@ export const CommandMode = () => {
                     onRefreshRemoteModels={page.handleRefreshRemoteModels}
                 />
                 {command.model.trim().length === 0 && (
-                    <div className="flex items-center gap-1.5 px-4 pb-4 text-xs text-yellow-300">
+                    <div className="flex items-center gap-1.5 px-4 pb-4 text-xs text-warning">
                         <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                         {t('Choose a model to use the command.')}
                     </div>

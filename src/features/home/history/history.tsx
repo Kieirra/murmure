@@ -108,14 +108,16 @@ export const History = () => {
                             }}
                         >
                             <div className="flex items-start justify-between gap-3">
-                                <Typography.Paragraph className="text-zinc-200">
+                                <Typography.Paragraph className="text-foreground!">
                                     {entry.text === '' ? (
-                                        <span className="italic text-xs text-zinc-400">{t('(Empty transcription)')}</span>
+                                        <span className="italic text-xs text-muted-foreground">
+                                            {t('(Empty transcription)')}
+                                        </span>
                                     ) : (
                                         entry.text
                                     )}
                                 </Typography.Paragraph>
-                                <Typography.Paragraph className="text-xs text-right whitespace-nowrap shrink-0 text-zinc-300">
+                                <Typography.Paragraph className="text-xs text-right whitespace-nowrap shrink-0 text-foreground!">
                                     {formatTime(entry.timestamp, i18n.language, t('Just now'))}
                                 </Typography.Paragraph>
                             </div>

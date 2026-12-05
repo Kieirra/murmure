@@ -28,7 +28,7 @@ export const LowerOutputSettings = () => {
                         )}
                     </Typography.Paragraph>
                     {!isSupported ? (
-                        <p className="text-xs text-yellow-400">
+                        <p className="text-xs text-warning">
                             {t(
                                 UNSUPPORTED_REASONS[unsupportedReason] ??
                                     UNSUPPORTED_REASONS.unsupported_platform
@@ -56,7 +56,7 @@ export const LowerOutputSettings = () => {
                                 {t('How much of your current volume is kept while you dictate.')}
                             </Typography.Paragraph>
                             {volumePercent === 0 ? (
-                                <p className="text-xs text-yellow-400">
+                                <p className="text-xs text-warning">
                                     {t("Murmure's own start and stop sounds will also be silent.")}
                                 </p>
                             ) : null}

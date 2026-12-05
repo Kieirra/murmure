@@ -10,6 +10,7 @@ import { PasteMethodSettings } from './paste-method-settings/paste-method-settin
 import { AutoInsertSettings } from './auto-insert-settings/auto-insert-settings';
 import { HistorySettings } from './history-settings/history-settings';
 import { LanguageSettings } from './language-settings/language-settings';
+import { ThemeSettings } from './theme-settings/theme-settings';
 import { SoundSettings } from './sound-settings/sound-settings';
 import { MicSettings } from './mic-settings/mic-settings';
 import { LowerOutputSettings } from './lower-output-settings/lower-output-settings';
@@ -35,6 +36,8 @@ export const System = () => {
                     <div className="w-full space-y-6">
                         <SettingsUI.Section title={t('General')} icon={Settings}>
                             <LanguageSettings />
+                            <SettingsUI.Separator />
+                            <ThemeSettings />
                             <SettingsUI.Separator />
                             <MicSettings />
                             <SettingsUI.Separator />

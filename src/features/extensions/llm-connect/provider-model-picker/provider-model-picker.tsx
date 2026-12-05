@@ -83,22 +83,32 @@ export const ProviderModelPicker = ({
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="local">
-                            <div className={clsx('flex items-center gap-2', !isLocalConfigured && 'text-zinc-500')}>
+                            <div
+                                className={clsx(
+                                    'flex items-center gap-2',
+                                    !isLocalConfigured && 'text-muted-foreground'
+                                )}
+                            >
                                 <Server
                                     className={clsx(
                                         'w-3.5 h-3.5',
-                                        isLocalConfigured ? 'text-sky-400' : 'text-zinc-500'
+                                        isLocalConfigured ? 'text-highlight-400' : 'text-muted-foreground'
                                     )}
                                 />
                                 {t('Ollama')}
                             </div>
                         </SelectItem>
                         <SelectItem value="remote">
-                            <div className={clsx('flex items-center gap-2', !isRemoteConfigured && 'text-zinc-500')}>
+                            <div
+                                className={clsx(
+                                    'flex items-center gap-2',
+                                    !isRemoteConfigured && 'text-muted-foreground'
+                                )}
+                            >
                                 <Cloud
                                     className={clsx(
                                         'w-3.5 h-3.5',
-                                        isRemoteConfigured ? 'text-sky-400' : 'text-zinc-500'
+                                        isRemoteConfigured ? 'text-highlight-400' : 'text-muted-foreground'
                                     )}
                                 />
                                 {t('OpenAI-compatible')}
@@ -118,7 +128,7 @@ export const ProviderModelPicker = ({
                 </Button>
             </div>
             {showRemoteUnavailableMessage && (
-                <div className="mt-2 flex items-center gap-1.5 text-xs text-yellow-300">
+                <div className="mt-2 flex items-center gap-1.5 text-xs text-warning">
                     <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                     {t('Configure OpenAI-compatible in Advanced configuration first.')}
                 </div>

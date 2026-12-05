@@ -51,7 +51,7 @@ export const ShortcutButton = ({
                 <DialogTrigger asChild>
                     <Button
                         variant="ghost"
-                        className="justify-start px-2 whitespace-normal w-[176px] h-auto border border-input bg-field shadow-xs hover:border-sky-500 dark:hover:bg-field focus-visible:border-sky-500 focus-visible:ring-sky-500/25 focus-visible:ring-[3px]"
+                        className="justify-start px-2 whitespace-normal w-[176px] h-auto border border-input bg-field shadow-xs hover:border-highlight-500 dark:hover:bg-field focus-visible:border-highlight-500 focus-visible:ring-highlight-500/25 focus-visible:ring-[3px]"
                         data-testid={dataTestId}
                     >
                         <Pencil />

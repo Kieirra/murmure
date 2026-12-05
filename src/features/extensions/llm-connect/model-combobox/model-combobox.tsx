@@ -7,7 +7,8 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@
 import { OllamaModel } from '../hooks/use-llm-connect';
 import { filterModels, shouldOfferCustomModel } from './model-combobox.helpers';
 
-const COMMAND_ITEM_CLASS = 'cursor-pointer data-[selected=true]:bg-sky-500/15 data-[selected=true]:text-sky-200';
+const COMMAND_ITEM_CLASS =
+    'cursor-pointer data-[selected=true]:bg-highlight-500/15 data-[selected=true]:text-highlight-200';
 
 interface ModelComboboxProps {
     models: OllamaModel[];
@@ -36,7 +37,7 @@ export const ModelCombobox = ({ models, value, onValueChange, placeholder }: Mod
                 <button
                     type="button"
                     aria-expanded={open}
-                    className="flex h-9 w-[300px] cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-field px-3 py-2 text-sm shadow-sm focus:outline-none focus-visible:border-sky-500 focus-visible:ring-[3px] focus-visible:ring-sky-500/25 data-[state=open]:border-sky-500"
+                    className="flex h-9 w-[300px] cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-field px-3 py-2 text-sm shadow-sm focus:outline-none focus-visible:border-highlight-500 focus-visible:ring-[3px] focus-visible:ring-highlight-500/25 data-[state=open]:border-highlight-500"
                 >
                     <span className={clsx('truncate', value.length === 0 && 'text-muted-foreground')}>
                         {value || placeholder}

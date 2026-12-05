@@ -17,7 +17,7 @@ export const AccessibilityListener = () => {
                 <div className="flex flex-col gap-2">
                     <span>{t('Accessibility permission required for shortcuts')}</span>
                     <button
-                        className="text-sm underline text-left hover:text-blue-400"
+                        className="text-sm underline text-left hover:text-highlight-400"
                         onClick={() => invoke('open_accessibility_settings')}
                     >
                         {t('Open Settings')}

@@ -87,6 +87,7 @@ export const extractSystemSettings = (all: AppSettings): ExportedSystemSettings 
         streaming_max_lines: all.streaming_max_lines,
         result_panel_mode: all.result_panel_mode,
         result_panel_duration_secs: all.result_panel_duration_secs,
+        theme: all.theme,
     };
 };
 

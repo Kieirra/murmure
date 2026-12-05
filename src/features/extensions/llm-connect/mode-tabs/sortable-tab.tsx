@@ -61,7 +61,7 @@ export const SortableTab = ({
             className={clsx(
                 'group min-w-0 cursor-grab active:cursor-grabbing select-none',
                 isSorting && 'transition-transform duration-200 ease-in-out',
-                isActive && 'text-violet-300'
+                isActive && 'text-mode-llm'
             )}
         >
             <span className="truncate">{mode.name}</span>
@@ -96,7 +96,7 @@ export const SortableTab = ({
                             e.stopPropagation();
                             onDeleteMode(index);
                         }}
-                        className="text-red-400 focus:text-red-400 focus:bg-card"
+                        className="text-destructive focus:text-destructive focus:bg-card"
                         disabled={modesLength <= 1}
                     >
                         <Trash2 className="w-3 h-3 mr-2" />

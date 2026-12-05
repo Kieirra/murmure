@@ -29,7 +29,7 @@ export const Statistics = () => {
                     />
                 </TooltipTrigger>
                 <TooltipContent>
-                    <Typography.Paragraph className="text-white text-xs max-w-64">
+                    <Typography.Paragraph className="text-strong text-xs max-w-64">
                         {t('The time you saved this month by dictating instead of typing on a keyboard.')}
                         {nextResetTimestamp != null && (
                             <>
@@ -49,7 +49,7 @@ export const Statistics = () => {
                     <StatCard tabIndex={0} icon={Gauge} value={wpm > 0 ? wpm.toFixed(0) : '-'} label={t('wpm')} />
                 </TooltipTrigger>
                 <TooltipContent>
-                    <Typography.Paragraph className="text-white text-xs max-w-64">
+                    <Typography.Paragraph className="text-strong text-xs max-w-64">
                         {t('Your average words per minute with Murmure since you started.')}
                         {multiplier != null && <> {t('That is {{multiplier}} faster than typing.', { multiplier })}</>}
                         <br />
@@ -68,7 +68,7 @@ export const Statistics = () => {
                     />
                 </TooltipTrigger>
                 <TooltipContent>
-                    <Typography.Paragraph className="text-white text-xs max-w-64">
+                    <Typography.Paragraph className="text-strong text-xs max-w-64">
                         {t(
                             'The total volume of audio Murmure has processed locally on your device since you started using it.'
                         )}

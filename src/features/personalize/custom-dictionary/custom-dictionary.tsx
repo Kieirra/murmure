@@ -94,10 +94,10 @@ export const CustomDictionary = () => {
                     </Typography.MainTitle>
                     {showRevampNotice && !dismissed && (
                         <div
-                            className="flex w-full items-start justify-between gap-2 rounded-md border border-sky-500/30 bg-sky-500/10 px-3 py-1.5"
+                            className="flex w-full items-start justify-between gap-2 rounded-md border border-highlight-500/30 bg-highlight-500/10 px-3 py-1.5"
                             data-testid="dictionary-revamp-banner"
                         >
-                            <Typography.Paragraph className="flex-1 text-sm text-sky-300">
+                            <Typography.Paragraph className="flex-1 text-sm text-highlight-300!">
                                 {t(
                                     'The dictionary has been improved. Your words now enrich the recognition model directly during transcription, instead of being corrected in post-processing.'
                                 )}
@@ -106,7 +106,7 @@ export const CustomDictionary = () => {
                                 type="button"
                                 onClick={() => setDismissed(true)}
                                 aria-label={t('Close')}
-                                className="shrink-0 cursor-pointer text-sky-300"
+                                className="shrink-0 cursor-pointer text-highlight-300"
                                 data-testid="dictionary-revamp-banner-close"
                             >
                                 <X className="h-4 w-4" />

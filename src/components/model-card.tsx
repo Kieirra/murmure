@@ -68,20 +68,20 @@ export const ModelCard = ({
             className={clsx(
                 'relative flex flex-col p-4 rounded-xl border transition-all duration-200',
                 isSelected
-                    ? 'bg-blue-500/10 border-blue-500/50 ring-1 ring-blue-500/50'
+                    ? 'bg-highlight-500/10 border-highlight-500/50 ring-1 ring-highlight-500/50'
                     : 'bg-card/30 border-border hover:border-border'
             )}
         >
             <div className="relative py-2 flex justify-center">
                 {model.recommended && (
                     <div className="text-xs text-foreground absolute -top-4 -translate-y-1/2 border-1 rounded-sm p-1 z-10 bg-card flex items-center justify-center shadow-sm border-border">
-                        <Star className="w-3 h-3 mr-1 text-yellow-400 fill-yellow-400" />
+                        <Star className="w-3 h-3 mr-1 text-warning fill-warning" />
                         {t('Recommended')}
                     </div>
                 )}
                 <model.icon className="w-10 h-10 text-foreground" />
                 {isSelected && (
-                    <div className="bg-blue-500 text-white p-1 rounded-full absolute -top-1 -right-2 shadow-sm">
+                    <div className="bg-highlight-500 text-fill-foreground p-1 rounded-full absolute -top-1 -right-2 shadow-sm">
                         <Check className="w-3 h-3" />
                     </div>
                 )}
@@ -136,7 +136,7 @@ export const ModelCard = ({
             {isDownloading && (
                 <div className="absolute bottom-0 left-0 w-full h-1 bg-card rounded-b-xl overflow-hidden">
                     <motion.div
-                        className="h-full bg-blue-500"
+                        className="h-full bg-highlight-500"
                         initial={{ width: 0 }}
                         animate={{ width: `${progress}%` }}
                         transition={{ duration: 0.2 }}

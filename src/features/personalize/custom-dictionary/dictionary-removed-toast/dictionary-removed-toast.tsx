@@ -14,7 +14,7 @@ export const DictionaryRemovedToast = ({ word, onUndo }: DictionaryRemovedToastP
             <button
                 type="button"
                 onClick={onUndo}
-                className="shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-sky-400 hover:text-sky-300 transition-colors"
+                className="shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-highlight-400 hover:text-highlight-300 transition-colors"
                 data-testid="custom-dictionary-undo-button"
             >
                 {t('Undo')}

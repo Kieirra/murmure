@@ -19,7 +19,7 @@ export const OverlayPreview = ({ shortcut }: OverlayPreviewProps) => {
     return (
         <SettingsUI.Section title={t('How to use it')} aside={<CommandTriggers shortcut={shortcut} />}>
             <div className="rounded-b-[5px] bg-surface-header p-6">
-                <div className="mx-auto flex w-full max-w-[450px] flex-col items-center gap-0.5">
+                <div className="dark mx-auto flex w-full max-w-[450px] flex-col items-center gap-0.5">
                     <div className={clsx('flex items-center justify-center overflow-hidden bg-black', config.className)}>
                         <AudioVisualizer
                             level={0.1024}

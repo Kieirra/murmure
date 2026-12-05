@@ -48,8 +48,8 @@ export const LogLevelSettings = () => {
                 <Typography.Paragraph>{t('Set the verbosity of application logs.')}</Typography.Paragraph>
                 {isSensitiveLevel && (
                     <div className="flex items-center gap-2 mt-2">
-                        <TriangleAlert className="h-3.5 w-3.5 shrink-0 text-yellow-400" />
-                        <span className="text-xs text-yellow-400">
+                        <TriangleAlert className="h-3.5 w-3.5 shrink-0 text-warning" />
+                        <span className="text-xs text-warning">
                             {t(
                                 'Warning: the Trace level writes your transcriptions, the clipboard and your dictionary in the logs.'
                             )}

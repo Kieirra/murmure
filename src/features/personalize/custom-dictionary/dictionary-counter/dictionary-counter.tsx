@@ -18,19 +18,16 @@ export const DictionaryCounter = ({ wordCount }: DictionaryCounterProps) => {
             <p
                 className={clsx(
                     'text-xs',
-                    zone === DictionaryZone.Optimal && 'text-emerald-400',
-                    zone === DictionaryZone.Reduced && 'text-yellow-300/90',
-                    zone === DictionaryZone.Diluted && 'text-red-400'
+                    zone === DictionaryZone.Optimal && 'text-success',
+                    zone === DictionaryZone.Reduced && 'text-warning',
+                    zone === DictionaryZone.Diluted && 'text-destructive'
                 )}
                 data-testid="dictionary-word-counter"
             >
                 {label}
             </p>
             {zone === DictionaryZone.Reduced && (
-                <div
-                    className="flex items-start gap-1.5 text-xs text-yellow-300/90"
-                    data-testid="dictionary-counter-warning"
-                >
+                <div className="flex items-start gap-1.5 text-xs text-warning" data-testid="dictionary-counter-warning">
                     <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
                     <span>
                         {t(
@@ -40,10 +37,7 @@ export const DictionaryCounter = ({ wordCount }: DictionaryCounterProps) => {
                 </div>
             )}
             {zone === DictionaryZone.Diluted && (
-                <div
-                    className="flex items-start gap-1.5 text-xs text-yellow-300/90"
-                    data-testid="dictionary-counter-warning"
-                >
+                <div className="flex items-start gap-1.5 text-xs text-warning" data-testid="dictionary-counter-warning">
                     <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
                     <span>
                         {t(

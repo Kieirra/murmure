@@ -1,7 +1,7 @@
 use std::{fs, path::PathBuf};
 use tauri::{AppHandle, Manager};
 
-use super::helpers::{migrate_legacy_paste_method, normalize_result_panel_mode};
+use super::helpers::{migrate_legacy_paste_method, normalize_result_panel_mode, normalize_theme};
 use super::types::AppSettings;
 
 fn settings_path(app: &AppHandle) -> Result<PathBuf, String> {
@@ -23,6 +23,7 @@ pub fn load_settings(app: &AppHandle) -> AppSettings {
             let mut settings = parse_settings(&content);
             settings.result_panel_mode =
                 normalize_result_panel_mode(&settings.result_panel_mode).to_string();
+            settings.theme = normalize_theme(&settings.theme).to_string();
             settings
         }
         Err(_) => {
@@ -85,5 +86,20 @@ mod tests {
 
         assert_eq!(settings.paste_method, PasteMethod::Direct);
         assert!(settings.auto_insert);
+    }
+
+    #[test]
+    fn missing_theme_defaults_to_system() {
+        let settings = parse_settings(r#"{"api_port":4900}"#);
+
+        assert_eq!(settings.theme, "system");
+        assert_eq!(settings.api_port, 4900);
+    }
+
+    #[test]
+    fn unknown_theme_keeps_other_settings() {
+        let settings = parse_settings(r#"{"theme":"purple","api_port":4900}"#);
+
+        assert_eq!(settings.api_port, 4900);
     }
 }

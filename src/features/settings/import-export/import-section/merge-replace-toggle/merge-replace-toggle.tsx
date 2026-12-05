@@ -33,7 +33,7 @@ export const MergeReplaceToggle = ({ value, onChange, disabled = false }: MergeR
                         'px-3 py-1 text-xs font-medium transition-colors',
                         opt.rounded,
                         value === opt.value
-                            ? 'bg-sky-600 text-white'
+                            ? 'bg-highlight-600 text-fill-foreground'
                             : 'bg-transparent text-muted-foreground hover:bg-accent',
                         disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                     )}

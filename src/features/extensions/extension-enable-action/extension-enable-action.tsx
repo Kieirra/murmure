@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { type LucideIcon } from 'lucide-react';
 import { Page } from '@/components/page';
-import { PALETTES, type ColorScheme } from '@/components/lib/color-scheme';
+import { ACCENT_COLORS, type ColorScheme } from '@/components/lib/color-scheme';
 
 interface ExtensionEnableActionProps {
     icon: LucideIcon;
@@ -24,7 +24,7 @@ export const ExtensionEnableAction = ({
     colorScheme,
     disabled,
 }: ExtensionEnableActionProps) => {
-    const accentColor = colorScheme == null ? undefined : PALETTES[colorScheme].accent;
+    const accentColor = colorScheme == null ? undefined : ACCENT_COLORS[colorScheme];
 
     return (
         <div className="flex flex-col items-center gap-3 py-3 md:py-4">
@@ -34,9 +34,9 @@ export const ExtensionEnableAction = ({
                 data-testid={testId}
                 className={clsx(
                     colorScheme === 'command' &&
-                        'from-orange-800 via-orange-700 to-orange-800 hover:from-orange-700 hover:via-orange-700 hover:to-orange-700',
+                        'from-mode-command-deep via-mode-command-strong to-mode-command-deep hover:from-mode-command-strong hover:via-mode-command-strong hover:to-mode-command-strong',
                     colorScheme === 'llm' &&
-                        'from-violet-800 via-violet-700 to-violet-800 hover:from-violet-700 hover:via-violet-700 hover:to-violet-700'
+                        'from-mode-llm-deep via-mode-llm-strong to-mode-llm-deep hover:from-mode-llm-strong hover:via-mode-llm-strong hover:to-mode-llm-strong'
                 )}
             >
                 <Icon className="w-4 h-4" />
@@ -44,7 +44,7 @@ export const ExtensionEnableAction = ({
             </Page.PrimaryButton>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <HintIcon
-                    className={clsx('w-3.5 h-3.5 shrink-0', accentColor == null && 'text-sky-400')}
+                    className={clsx('w-3.5 h-3.5 shrink-0', accentColor == null && 'text-highlight-400')}
                     style={{ color: accentColor }}
                 />
                 <span>{hint}</span>

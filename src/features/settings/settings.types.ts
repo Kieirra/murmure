@@ -26,6 +26,7 @@ export interface SystemSettings {
     remove_hesitations: boolean;
     wayland_notice_dismissed: boolean;
     wayland_clipboard_fallback_dismissed: boolean;
+    theme: string;
 }
 
 export interface ShortcutSettings {

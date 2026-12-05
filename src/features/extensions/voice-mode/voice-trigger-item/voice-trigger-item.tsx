@@ -55,7 +55,7 @@ export const VoiceTriggerItem = ({
                 </Typography.Title>
                 <Typography.Paragraph>{description}</Typography.Paragraph>
                 {isLocked && (
-                    <div className="flex items-center gap-1.5 text-xs text-yellow-300">
+                    <div className="flex items-center gap-1.5 text-xs text-warning">
                         <AlertTriangle className="w-3 h-3 shrink-0" />
                         {disabledReason}
                     </div>

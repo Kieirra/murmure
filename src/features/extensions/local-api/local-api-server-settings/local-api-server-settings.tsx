@@ -35,8 +35,8 @@ export const LocalApiServerSettings = ({
                     <span
                         className={clsx(
                             'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                            view.tone === 'success' && 'bg-emerald-400',
-                            view.tone === 'error' && 'bg-red-400',
+                            view.tone === 'success' && 'bg-success',
+                            view.tone === 'error' && 'bg-destructive',
                             view.tone === 'neutral' && 'bg-muted-foreground'
                         )}
                     />

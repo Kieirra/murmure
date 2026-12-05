@@ -42,7 +42,7 @@ const InjectUnavailableBody = () => {
             <p className="text-xs text-muted-foreground">
                 {t('Run this in a terminal, then log out and back in:')}
             </p>
-            <pre className="text-[10px] bg-black/40 rounded p-2 overflow-x-auto whitespace-pre-wrap break-all">
+            <pre className="text-[10px] bg-muted rounded p-2 overflow-x-auto whitespace-pre-wrap break-all">
                 {UINPUT_FIX_COMMAND}
             </pre>
             <Button

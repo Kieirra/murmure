@@ -32,23 +32,23 @@ export const PasteMethodSettings = () => {
                     {t('Choose how transcriptions are inserted into applications.')}
                     <ul className="list-disc pl-6 text-xs">
                         <li>
-                            <span className="font-bold text-sky-400">{t('Standard: ')}</span>
+                            <span className="font-bold text-highlight-400">{t('Standard: ')}</span>
                             {t('Fast and default option. Works in most applications, but not in terminals.')}
                         </li>
                         <li>
-                            <span className="font-bold text-sky-400">{t('Terminal: ')}</span>
+                            <span className="font-bold text-highlight-400">{t('Terminal: ')}</span>
                             {t(
                                 'Designed for terminal applications. May conflict with some software (e.g. LibreOffice).'
                             )}
                         </li>
                         <li>
-                            <span className="font-bold text-sky-400">{t('Direct: ')}</span>
+                            <span className="font-bold text-highlight-400">{t('Direct: ')}</span>
                             {t('Types text character by character. Works everywhere, but is the slowest option.')}
                         </li>
                     </ul>
                 </Typography.Paragraph>
                 {showFallbackBadge ? (
-                    <p className="text-xs text-yellow-400">
+                    <p className="text-xs text-warning">
                         {t(
                             'Keyboard layout could not be detected. To avoid mistyped characters, switch back to Ctrl+V.'
                         )}
@@ -68,9 +68,7 @@ export const PasteMethodSettings = () => {
                             <SelectItem key={method.key} value={method.key}>
                                 {t(method.label)}
                                 {isExperimental ? (
-                                    <span className="ml-2 text-xs text-yellow-400">
-                                        ({t('Experimental')})
-                                    </span>
+                                    <span className="ml-2 text-xs text-warning">({t('Experimental')})</span>
                                 ) : null}
                             </SelectItem>
                         );

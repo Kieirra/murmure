@@ -11,7 +11,7 @@ export const Typography = {
 
     Title: ({ children, className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
         return (
-            <h2 className={clsx('font-medium text-white', className)} {...props}>
+            <h2 className={clsx('font-medium text-strong', className)} {...props}>
                 {children}
             </h2>
         );

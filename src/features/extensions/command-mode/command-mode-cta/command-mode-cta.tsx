@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Highlighter, MessageCircleQuestionMark, Zap } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import { Tabs } from '@/components/tabs';
-import { PALETTES } from '@/components/lib/color-scheme';
+import { ACCENT_COLORS } from '@/components/lib/color-scheme';
 import { CommandPreview, type CommandPreviewVariant } from '../command-preview/command-preview';
 import { LLMEnableAction } from '@/features/extensions/llm-connect/llm-enable-action/llm-enable-action';
 
@@ -33,7 +33,7 @@ export const CommandModeCta = ({ onEnable, needsSetup }: CommandModeCtaProps) =>
                     { value: 'selection', label: t('With selected text'), icon: Highlighter },
                     { value: 'question', label: t('Without selection'), icon: MessageCircleQuestionMark },
                 ]}
-                activeColor={PALETTES.command.accent}
+                activeColor={ACCENT_COLORS.command}
                 className="w-full"
             >
                 <CommandPreview variant={variant} />

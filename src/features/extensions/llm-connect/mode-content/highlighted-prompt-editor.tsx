@@ -22,9 +22,9 @@ const highlightSyntax = (text: string): string => {
 
         const [fullMatch, xmlTag, variable] = match;
         if (xmlTag) {
-            html += `<span class="text-sky-400">${escapeHTML(xmlTag)}</span>`;
+            html += `<span class="text-highlight-400">${escapeHTML(xmlTag)}</span>`;
         } else if (variable) {
-            html += `<span class="text-violet-400">${escapeHTML(variable)}</span>`;
+            html += `<span class="text-mode-llm">${escapeHTML(variable)}</span>`;
         }
 
         lastIndex = match.index + fullMatch.length;
@@ -48,7 +48,7 @@ export const HighlightedPromptEditor = ({
 
     return (
         <div
-            className={`${className} overflow-y-auto bg-field border border-input rounded-lg focus-within:border-sky-500 focus-within:ring-[3px] focus-within:ring-sky-500/25`}
+            className={`${className} overflow-y-auto bg-field border border-input rounded-lg focus-within:border-highlight-500 focus-within:ring-[3px] focus-within:ring-highlight-500/25`}
         >
             <Editor
                 value={value}
@@ -57,7 +57,7 @@ export const HighlightedPromptEditor = ({
                 placeholder={placeholder}
                 className="text-sm font-mono! text-foreground"
                 padding={12}
-                style={{ caretColor: '#d4d4d8' }}
+                style={{ caretColor: 'var(--foreground)' }}
             />
         </div>
     );
