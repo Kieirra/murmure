@@ -89,10 +89,10 @@ mod tests {
     }
 
     #[test]
-    fn missing_theme_defaults_to_system() {
+    fn missing_theme_defaults_to_dark() {
         let settings = parse_settings(r#"{"api_port":4900}"#);
 
-        assert_eq!(settings.theme, "system");
+        assert_eq!(settings.theme, "dark");
         assert_eq!(settings.api_port, 4900);
     }
 

@@ -22,7 +22,7 @@ export const PALETTES: Record<ColorScheme, { center: string; accent: string; mid
 };
 
 export const ACCENT_COLORS: Record<ColorScheme, string> = {
-    standard: PALETTES.standard.accent,
+    standard: 'var(--mode-standard)',
     llm: PALETTES.llm.accent,
     command: 'var(--mode-command)',
 };

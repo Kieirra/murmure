@@ -9,9 +9,9 @@ pub fn normalize_result_panel_mode(mode: &str) -> &'static str {
 
 pub fn normalize_theme(theme: &str) -> &'static str {
     match theme {
-        "dark" => "dark",
+        "system" => "system",
         "light" => "light",
-        _ => "system",
+        _ => "dark",
     }
 }
 
@@ -56,9 +56,9 @@ mod tests {
     }
 
     #[test]
-    fn unknown_themes_fall_back_to_system() {
+    fn unknown_themes_fall_back_to_dark() {
         for theme in ["purple", "", "Dark"] {
-            assert_eq!(normalize_theme(theme), "system");
+            assert_eq!(normalize_theme(theme), "dark");
         }
     }
 }

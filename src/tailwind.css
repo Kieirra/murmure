@@ -146,13 +146,20 @@
     --strong: #fff;
     --thumb: oklch(0.92 0.004 286.32);
     --fill-foreground: #fff;
+    --mode-standard: hsl(199, 89%, 48%);
     --mode-llm: oklch(0.811 0.111 293.571);
     --mode-command: hsl(35, 95%, 50%);
     --mode-llm-strong: oklch(0.491 0.27 292.581);
     --mode-llm-deep: oklch(0.432 0.232 292.759);
     --mode-command-strong: oklch(0.553 0.195 38.402);
     --mode-command-deep: oklch(0.47 0.157 37.304);
+    --mode-standard-halo: hsl(239, 84%, 67%);
+    --mode-llm-halo: hsl(280, 80%, 55%);
+    --mode-command-halo: hsl(20, 90%, 48%);
     --home-glow: linear-gradient(to bottom, #243f54 0%, #191b20 52%, #18191c 57%, var(--background) 62%);
+    --halo-active-intensity: 12%;
+    --halo-inactive-intensity: 20%;
+    --halo-line-opacity: 0;
 }
 
 .light {
@@ -194,9 +201,9 @@
     --sidebar-ring: oklch(0.705 0.015 286.067);
     --highlight-200: oklch(0.48 0.17 252);
     --highlight-300: oklch(0.48 0.17 252);
-    --highlight-400: oklch(0.53 0.19 250);
-    --highlight-500: oklch(0.58 0.18 248);
-    --highlight-600: oklch(0.58 0.18 248);
+    --highlight-400: oklch(0.5 0.18 251);
+    --highlight-500: oklch(0.53 0.19 250);
+    --highlight-600: oklch(0.53 0.19 250);
     --highlight-700: oklch(0.5 0.17 250);
     --highlight-800: oklch(0.44 0.15 252);
     --success: oklch(0.508 0.118 165.612);
@@ -204,13 +211,20 @@
     --strong: oklch(0.141 0.005 285.823);
     --thumb: #fff;
     --fill-foreground: #fff;
+    --mode-standard: oklch(0.5 0.18 251);
     --mode-llm: oklch(0.491 0.27 292.581);
     --mode-command: oklch(0.555 0.163 48.998);
     --mode-llm-strong: oklch(0.491 0.27 292.581);
     --mode-llm-deep: oklch(0.432 0.232 292.759);
     --mode-command-strong: oklch(0.553 0.195 38.402);
     --mode-command-deep: oklch(0.47 0.157 37.304);
+    --mode-standard-halo: hsl(199, 89%, 48%);
+    --mode-llm-halo: hsl(260, 75%, 60%);
+    --mode-command-halo: hsl(35, 95%, 50%);
     --home-glow: linear-gradient(to bottom, #e0f2fe 0%, #f4f8fb 52%, var(--background) 62%);
+    --halo-active-intensity: 8%;
+    --halo-inactive-intensity: 12%;
+    --halo-line-opacity: 1;
 }
 
 @layer base {

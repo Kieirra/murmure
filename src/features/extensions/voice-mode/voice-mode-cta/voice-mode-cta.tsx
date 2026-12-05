@@ -1,6 +1,6 @@
 import { Lightbulb, Lock, Mic } from 'lucide-react';
 import { useTranslation } from '@/i18n';
-import { PALETTES } from '@/components/lib/color-scheme';
+import { ACCENT_COLORS } from '@/components/lib/color-scheme';
 import { ExtensionEnableAction } from '@/features/extensions/extension-enable-action/extension-enable-action';
 import { VoicePreview } from '../voice-preview/voice-preview';
 
@@ -28,7 +28,7 @@ export const VoiceModeCta = ({ onEnable, recordWord, submitWord }: VoiceModeCtaP
             <div className="flex w-full flex-col items-center gap-3">
                 <VoicePreview recordWord={recordWord} submitWord={submitWord} />
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Lightbulb className="w-3.5 h-3.5 shrink-0" style={{ color: PALETTES.standard.accent }} />
+                    <Lightbulb className="w-3.5 h-3.5 shrink-0" style={{ color: ACCENT_COLORS.standard }} />
                     <span>{t('Works best in a quiet environment.')}</span>
                 </div>
             </div>

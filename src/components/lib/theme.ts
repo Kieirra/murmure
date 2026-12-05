@@ -3,6 +3,7 @@ import { logWarn } from '@/components/lib/log';
 export type ThemePreference = 'system' | 'dark' | 'light';
 export type ResolvedTheme = 'dark' | 'light';
 
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
 const THEME_STORAGE_KEY = 'murmure-theme';
 export const SYSTEM_LIGHT_QUERY = '(prefers-color-scheme: light)';
 
@@ -16,10 +17,10 @@ export const applyTheme = (theme: ResolvedTheme) => {
 };
 
 export const toThemePreference = (value: string) => {
-    if (value === 'dark' || value === 'light') {
+    if (value === 'system' || value === 'light') {
         return value;
     }
-    return 'system';
+    return DEFAULT_THEME_PREFERENCE;
 };
 
 export const getSystemTheme = () => (window.matchMedia(SYSTEM_LIGHT_QUERY).matches ? 'light' : 'dark');

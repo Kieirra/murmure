@@ -201,7 +201,7 @@ impl Default for AppSettings {
             remove_hesitations: false,
             wayland_notice_dismissed: false,
             wayland_clipboard_fallback_dismissed: false,
-            theme: "system".to_string(),
+            theme: "dark".to_string(),
         }
     }
 }

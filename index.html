@@ -6,15 +6,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Murmure</title>
         <script>
-            var theme = null;
             try {
-                theme = window.localStorage.getItem('murmure-theme');
-            } catch (e) {}
-            try {
-                if (theme !== 'light' && theme !== 'dark') {
-                    theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-                }
-                if (theme === 'light') {
+                if (window.localStorage.getItem('murmure-theme') === 'light') {
                     document.documentElement.classList.replace('dark', 'light');
                 }
             } catch (e) {}

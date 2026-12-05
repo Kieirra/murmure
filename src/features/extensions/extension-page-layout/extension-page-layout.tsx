@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { type ColorScheme } from '@/components/lib/color-scheme';
-import { buildExtensionHaloGradient } from './extension-page-layout.helpers';
+import { buildExtensionAccentLine, buildExtensionHaloGradient } from './extension-page-layout.helpers';
 
 interface ExtensionPageLayoutProps {
     colorScheme: ColorScheme;
@@ -14,6 +14,11 @@ export const ExtensionPageLayout = ({ colorScheme, isActive, children }: Extensi
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 -top-8 h-96"
             style={{ backgroundImage: buildExtensionHaloGradient(colorScheme, isActive) }}
+        />
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-8 h-0.5"
+            style={{ backgroundImage: buildExtensionAccentLine(colorScheme), opacity: 'var(--halo-line-opacity)' }}
         />
         <div className="relative space-y-6">{children}</div>
     </main>
