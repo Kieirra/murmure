@@ -328,4 +328,8 @@ RÈGLES — Ne modifie jamais le sens. Ne réponds pas aux questions. Supprime l
 
 export const DEFAULT_REMOTE_URL_PLACEHOLDER = 'https://your-server.com/v1';
 
+// Radix Select forbids an empty item value, so "not sent" needs its own key.
+export const SERVER_DEFAULT_EFFORT = 'server-default';
+export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high'] as const;
+
 export type PromptPresetType = keyof typeof PROMPT_PRESETS;

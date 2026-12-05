@@ -113,6 +113,7 @@ export const useExport = () => {
                             remote_privacy_acknowledged: includeConnection
                                 ? full.remote_privacy_acknowledged
                                 : undefined,
+                            remote_reasoning_effort: includeConnection ? full.remote_reasoning_effort : undefined,
                             onboarding_completed: includeConnection ? full.onboarding_completed : undefined,
                             enabled: filteredModes.length > 0 ? full.enabled : undefined,
                             modes: filteredModes,

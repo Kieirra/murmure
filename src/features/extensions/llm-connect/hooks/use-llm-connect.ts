@@ -30,6 +30,7 @@ export interface LLMConnectSettings {
     onboarding_completed: boolean;
     remote_url: string;
     remote_privacy_acknowledged: boolean;
+    remote_reasoning_effort: string;
     enabled: boolean;
     command: LLMCommandSettings;
 }
@@ -50,6 +51,7 @@ export const useLLMConnect = () => {
         onboarding_completed: false,
         remote_url: '',
         remote_privacy_acknowledged: false,
+        remote_reasoning_effort: '',
         enabled: false,
         command: DEFAULT_COMMAND_SETTINGS,
     });

@@ -108,6 +108,7 @@ async fn generate_remote(
     remote_url: &str,
     api_key: Option<&SecretString>,
     model: &str,
+    reasoning_effort: &str,
     system_prompt: Option<&str>,
     user_prompt: &str,
 ) -> Result<String, String> {
@@ -133,6 +134,10 @@ async fn generate_remote(
         messages,
         stream: false,
         think: None,
+        reasoning_effort: match reasoning_effort {
+            "" => None,
+            effort => Some(effort.to_string()),
+        },
     };
 
     let request = with_bearer_auth(
@@ -191,6 +196,7 @@ async fn dispatch_to_llm(
                 &settings.remote_url,
                 api_key.as_ref(),
                 model,
+                &settings.remote_reasoning_effort,
                 system_prompt,
                 user_prompt,
             )

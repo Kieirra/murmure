@@ -45,6 +45,7 @@ export interface ExportedLlmConnect {
     url?: string;
     remote_url?: string;
     remote_privacy_acknowledged?: boolean;
+    remote_reasoning_effort?: string;
     onboarding_completed?: boolean;
     enabled?: boolean;
     modes: LLMMode[];
