@@ -13,7 +13,7 @@ export const CliCommandsPanel = () => {
     return (
         <div className="space-y-6">
             <div className="w-full flex items-start gap-3 rounded-md bg-muted/40 p-4">
-                <Info className="w-4 h-4 mt-0.5 shrink-0 text-sky-400" />
+                <Info className="w-4 h-4 mt-0.5 shrink-0 text-highlight-400" />
                 <div className="space-y-2">
                     <Typography.Title className="font-semibold text-sm">
                         {t('Shortcuts are managed by your system')}

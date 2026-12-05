@@ -19,16 +19,16 @@ export const OnboardingTask = ({ done, label, description, dataTestId, to, child
     const content = (
         <>
             {done ? (
-                <CheckCircle2 className="size-3.5 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="size-3.5 shrink-0 text-success" />
             ) : (
-                <Circle className="size-3.5 shrink-0 text-zinc-500" />
+                <Circle className="size-3.5 shrink-0 text-muted-foreground" />
             )}
             <span
                 className={clsx(
                     'truncate',
                     done && 'text-muted-foreground',
                     !done && !isLink && 'text-foreground',
-                    !done && isLink && 'text-sky-400 underline underline-offset-2 group-hover:text-sky-300'
+                    !done && isLink && 'text-highlight-400 underline underline-offset-2 group-hover:text-highlight-300'
                 )}
             >
                 {label}
@@ -65,7 +65,7 @@ export const OnboardingTask = ({ done, label, description, dataTestId, to, child
                     )}
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={8}>
-                    <Typography.Paragraph className="text-white text-xs max-w-56">{description}</Typography.Paragraph>
+                    <Typography.Paragraph className="text-strong text-xs max-w-56">{description}</Typography.Paragraph>
                 </TooltipContent>
             </Tooltip>
         </li>

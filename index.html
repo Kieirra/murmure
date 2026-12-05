@@ -5,6 +5,13 @@
         <link rel="icon" type="image/png" href="/app-icon.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Murmure</title>
+        <script>
+            try {
+                if (window.localStorage.getItem('murmure-theme') === 'light') {
+                    document.documentElement.classList.replace('dark', 'light');
+                }
+            } catch (e) {}
+        </script>
         <style>
             .boot-logo {
                 position: fixed;
@@ -19,6 +26,10 @@
                     #18191c 57%,
                     oklch(0.21 0.006 285.885) 62%
                 );
+            }
+
+            .light .boot-logo {
+                background: linear-gradient(to bottom, #e0f2fe 0%, #f4f8fb 52%, oklch(0.985 0 0) 62%);
             }
 
             .boot-logo-image {

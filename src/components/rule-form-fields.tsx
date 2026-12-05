@@ -45,11 +45,11 @@ export const RuleFormFields: React.FC<RuleFormFieldsProps> = ({
                     onChange={(e) => onTriggerChange(e.target.value)}
                     onKeyDown={onKeyDown}
                     placeholder={triggerPlaceholder}
-                    className={regexError == null ? undefined : 'border-red-500 focus-visible:border-red-500'}
+                    className={regexError == null ? undefined : 'border-destructive focus-visible:border-destructive'}
                     data-testid={`${testIdPrefix}-trigger`}
                 />
                 {regexError != null && (
-                    <Typography.Paragraph className="text-xs text-red-400">
+                    <Typography.Paragraph className="text-xs text-destructive!">
                         {t('Invalid regex: {{error}}', { error: regexError })}
                     </Typography.Paragraph>
                 )}

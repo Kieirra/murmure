@@ -130,7 +130,7 @@ export const ShortcutsRegular = () => {
                             <Typography.Title>{t('Paste last transcript')}</Typography.Title>
                             <Typography.Paragraph>{t('Pastes the last transcript.')}</Typography.Paragraph>
                             <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/40 px-2.5 py-2 text-xs text-muted-foreground">
-                                <Lightbulb className="w-4 h-4 mt-0.5 shrink-0 text-cyan-400" />
+                                <Lightbulb className="w-4 h-4 mt-0.5 shrink-0 text-highlight-400" />
                                 <span>
                                     {t('Useful when you forgot to select an input field when you started recording.')}
                                 </span>

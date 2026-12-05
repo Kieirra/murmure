@@ -160,7 +160,7 @@ export const AppSidebar = () => {
                                 onClick={() => setPersonalizeOpen(!personalizeOpen)}
                                 data-testid="personalize-tab"
                             >
-                                <Wrench className={isPersonalizeActive ? 'text-sky-400' : undefined} />
+                                <Wrench className={isPersonalizeActive ? 'text-highlight-400' : undefined} />
                                 <span>{t('Personalize')}</span>
                                 <ChevronRight
                                     className={`ml-auto transition-transform ${personalizeOpen ? 'rotate-90' : ''}`}
@@ -176,7 +176,7 @@ export const AppSidebar = () => {
                                                     <span>{item.name}</span>
                                                     {item.url === '/personalize/custom-dictionary' && showRevampDot && (
                                                         <span
-                                                            className="ml-auto h-2 w-2 rounded-full bg-sky-500"
+                                                            className="ml-auto h-2 w-2 rounded-full bg-highlight-500"
                                                             title={t('Improved')}
                                                             aria-label={t('Improved')}
                                                         />
@@ -194,7 +194,7 @@ export const AppSidebar = () => {
                                 onClick={() => setSettingsOpen(!settingsOpen)}
                                 data-testid="settings-tab"
                             >
-                                <Settings className={isSettingsActive ? 'text-sky-400' : undefined} />
+                                <Settings className={isSettingsActive ? 'text-highlight-400' : undefined} />
                                 <span>{t('Settings')}</span>
                                 <ChevronRight
                                     className={`ml-auto transition-transform ${settingsOpen ? 'rotate-90' : ''}`}
@@ -221,7 +221,7 @@ export const AppSidebar = () => {
                                 onClick={() => setExtensionsOpen(!extensionsOpen)}
                                 data-testid="extensions-tab"
                             >
-                                <Puzzle className={isExtensionsActive ? 'text-sky-400' : undefined} />
+                                <Puzzle className={isExtensionsActive ? 'text-highlight-400' : undefined} />
                                 <span>{t('Extensions')}</span>
                                 <ChevronRight
                                     className={`ml-auto transition-transform ${extensionsOpen ? 'rotate-90' : ''}`}
@@ -275,10 +275,10 @@ export const AppSidebar = () => {
                 </a>
                 <Link
                     to="/about"
-                    className={`${isAboutActive ? 'text-sky-400' : 'text-muted-foreground hover:text-foreground'} text-xs transition-colors flex items-center gap-2 px-2`}
+                    className={`${isAboutActive ? 'text-highlight-400' : 'text-muted-foreground hover:text-foreground'} text-xs transition-colors flex items-center gap-2 px-2`}
                     data-testid="about-tab"
                 >
-                    <Heart className={`w-4 h-4 ${isAboutActive ? 'text-sky-400' : 'text-rose-300/70'}`} />
+                    <Heart className={`w-4 h-4 ${isAboutActive ? 'text-highlight-400' : 'text-destructive'}`} />
                     <span>{t('Support Murmure')}</span>
                 </Link>
                 <Separator />

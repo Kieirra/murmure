@@ -53,8 +53,8 @@ export const EndpointDoc = ({ definition, port, isServerRunning, availability }:
                 <span
                     className={clsx(
                         'font-mono text-xs font-bold px-2 py-0.5 rounded border',
-                        definition.method === 'POST' && 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-                        definition.method === 'GET' && 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+                        definition.method === 'POST' && 'bg-success/15 text-success border-success/30',
+                        definition.method === 'GET' && 'bg-highlight-500/15 text-highlight-400 border-highlight-500/30'
                     )}
                 >
                     {definition.method}
@@ -66,7 +66,7 @@ export const EndpointDoc = ({ definition, port, isServerRunning, availability }:
                 <Typography.Title>{t(definition.title)}</Typography.Title>
                 <Typography.Paragraph>{t(definition.description)}</Typography.Paragraph>
                 {definition.requiresPromptMode && !availability.llmConnectEnabled && (
-                    <div className="flex items-center gap-1.5 text-xs text-yellow-300">
+                    <div className="flex items-center gap-1.5 text-xs text-warning">
                         <AlertTriangle className="w-3 h-3 shrink-0" />
                         {t('Requires Prompt Mode')}
                         <InternalLink to="/extensions/llm-connect">{t('Enable Prompt Mode')}</InternalLink>
@@ -132,9 +132,9 @@ export const EndpointDoc = ({ definition, port, isServerRunning, availability }:
                             <p
                                 className={clsx(
                                     'font-mono text-sm font-bold',
-                                    statusTone === 'success' && 'text-emerald-400',
-                                    statusTone === 'warning' && 'text-yellow-300',
-                                    statusTone === 'error' && 'text-red-400',
+                                    statusTone === 'success' && 'text-success',
+                                    statusTone === 'warning' && 'text-warning',
+                                    statusTone === 'error' && 'text-destructive',
                                     statusTone === 'neutral' && 'text-foreground'
                                 )}
                             >
@@ -144,7 +144,7 @@ export const EndpointDoc = ({ definition, port, isServerRunning, availability }:
                         </>
                     )}
                     {state.phase === 'failed' && (
-                        <p className="text-sm text-red-400">{t('Could not reach the local API.')}</p>
+                        <p className="text-sm text-destructive">{t('Could not reach the local API.')}</p>
                     )}
                 </div>
             </div>

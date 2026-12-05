@@ -165,22 +165,21 @@ export const StepRemoteConfig = ({
                             onClick={handleTestConnection}
                             disabled={url.length === 0 || isTesting}
                             className={clsx(
-                                isConnected &&
-                                    'text-emerald-500 border-emerald-500/40 hover:border-emerald-500 hover:text-emerald-400'
+                                isConnected && 'text-success border-success/40 hover:border-success hover:text-success'
                             )}
                         >
                             {renderTestButtonContent()}
                         </Page.SecondaryButton>
 
                         {isConnected && (
-                            <span className="flex items-center gap-2 text-emerald-400 text-sm animate-in fade-in slide-in-from-left-2">
+                            <span className="flex items-center gap-2 text-success text-sm animate-in fade-in slide-in-from-left-2">
                                 <CheckCircle2 className="w-4 h-4" />
                                 {t('Connected')}, {modelCount} {t('models found')}
                             </span>
                         )}
 
                         {error && (
-                            <div className="flex items-center gap-2 text-red-400 text-sm animate-in fade-in slide-in-from-left-2">
+                            <div className="flex items-center gap-2 text-destructive text-sm animate-in fade-in slide-in-from-left-2">
                                 <AlertCircle className="w-4 h-4" />
                                 {error}
                             </div>
@@ -188,7 +187,7 @@ export const StepRemoteConfig = ({
                     </div>
 
                     {error !== null && (
-                        <div className="flex items-center gap-2 pt-2 text-sky-400 text-sm animate-in fade-in">
+                        <div className="flex items-center gap-2 pt-2 text-highlight-400 text-sm animate-in fade-in">
                             <Info className="w-4 h-4 shrink-0" />
                             {t('You can continue anyway and type your model name on the next step.')}
                         </div>
@@ -198,7 +197,7 @@ export const StepRemoteConfig = ({
 
             <div className="w-full space-y-2 pt-1">
                 {url.length > 0 && !isLocalOrPrivateUrl(url) && (
-                    <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-300/10 border border-yellow-300/20 text-yellow-300 text-xs">
+                    <div className="flex items-start gap-2 p-3 rounded-lg bg-warning/10 border border-warning/20 text-warning text-xs">
                         <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                         <span>
                             {t(
@@ -209,7 +208,7 @@ export const StepRemoteConfig = ({
                 )}
 
                 {isInsecureRemoteUrl(url) && (
-                    <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-300/10 border border-yellow-300/20 text-yellow-300 text-xs animate-in fade-in">
+                    <div className="flex items-start gap-2 p-3 rounded-lg bg-warning/10 border border-warning/20 text-warning text-xs animate-in fade-in">
                         <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                         <span>{t('This connection is not encrypted. Your data could be intercepted.')}</span>
                     </div>

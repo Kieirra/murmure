@@ -44,7 +44,7 @@ export const ImportDropZone = ({ state, errorMessage, onBrowse, onFileDrop, onTr
     if (isVersionError) {
         return (
             <div className="border border-border rounded-md p-6 flex flex-col items-center gap-3 text-center">
-                <AlertTriangle className="h-8 w-8 text-yellow-400" />
+                <AlertTriangle className="h-8 w-8 text-warning" />
                 <p className="text-sm text-muted-foreground">{errorMessage}</p>
                 <div className="flex gap-2">
                     <Page.SecondaryButton onClick={onTryAnother}>{t('Try another file')}</Page.SecondaryButton>
@@ -62,9 +62,9 @@ export const ImportDropZone = ({ state, errorMessage, onBrowse, onFileDrop, onTr
 
     let borderClass = 'border-border';
     if (isDragging) {
-        borderClass = 'border-sky-500 bg-sky-500/10';
+        borderClass = 'border-highlight-500 bg-highlight-500/10';
     } else if (isError) {
-        borderClass = 'border-red-500/50';
+        borderClass = 'border-destructive/50';
     }
 
     return (
@@ -73,14 +73,14 @@ export const ImportDropZone = ({ state, errorMessage, onBrowse, onFileDrop, onTr
             className={clsx(
                 'border-2 border-dashed rounded-md p-6 flex flex-col items-center gap-3 transition-colors cursor-pointer w-full bg-transparent',
                 borderClass,
-                !isDragging && 'hover:border-sky-500 hover:bg-sky-500/10'
+                !isDragging && 'hover:border-highlight-500 hover:bg-highlight-500/10'
             )}
             onClick={onBrowse}
         >
             {isError ? (
                 <>
-                    <AlertTriangle className="h-8 w-8 text-red-400" />
-                    <p className="text-sm text-red-400">{errorMessage}</p>
+                    <AlertTriangle className="h-8 w-8 text-destructive" />
+                    <p className="text-sm text-destructive">{errorMessage}</p>
                     <Page.SecondaryButton
                         onClick={(e) => {
                             e.stopPropagation();

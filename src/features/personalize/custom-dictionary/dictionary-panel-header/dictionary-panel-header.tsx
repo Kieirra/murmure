@@ -128,7 +128,7 @@ export const DictionaryPanelHeader = ({ wordCount, onWordsChanged, onClear }: Di
                     size="sm"
                     disabled={wordCount === 0}
                     onClick={() => setClearDialogOpen(true)}
-                    className="text-red-400 hover:text-red-300"
+                    className="text-destructive"
                     data-testid="custom-dictionary-clear-button"
                 >
                     <Trash2 />

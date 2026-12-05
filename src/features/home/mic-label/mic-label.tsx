@@ -12,7 +12,7 @@ export const MicLabel = () => {
             {selectedMic ? (
                 <>
                     {t('Recording with ')}
-                    <span className="text-sky-400">{selectedMic.label}</span>
+                    <span className="text-highlight-400">{selectedMic.label}</span>
                 </>
             ) : (
                 t('Murmure uses your default microphone to record your voice.')

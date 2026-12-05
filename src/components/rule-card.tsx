@@ -136,7 +136,7 @@ export const RuleCard = ({ rule, onUpdate, onDelete, onDuplicate, dragHandleProp
                             <Button
                                 variant="ghost"
                                 onClick={() => onDelete(rule.id)}
-                                className="p-2 text-muted-foreground hover:text-red-400 hover:bg-accent rounded-md transition-colors"
+                                className="p-2 text-muted-foreground hover:text-destructive hover:bg-accent rounded-md transition-colors"
                                 title={t('Delete')}
                                 data-testid={`rule-delete-${rule.id}`}
                             >

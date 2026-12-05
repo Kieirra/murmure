@@ -107,7 +107,7 @@ export const ModeContent = ({
                             <span
                                 className={clsx(
                                     'text-[10px] mb-1',
-                                    promptExceedsLocalLimit ? 'text-red-400' : 'text-muted-foreground'
+                                    promptExceedsLocalLimit ? 'text-destructive' : 'text-muted-foreground'
                                 )}
                             >
                                 {isRemote ? promptDraft.length : `${promptDraft.length} / 4000`}
@@ -129,7 +129,7 @@ export const ModeContent = ({
                     </ul>
 
                     {promptExceedsLocalLimit && (
-                        <div className="flex items-center gap-2 text-xs text-yellow-300">
+                        <div className="flex items-center gap-2 text-xs text-warning">
                             <AlertTriangle className="w-3.5 h-3.5" />
                             {t(
                                 'Prompt exceeds the recommended limit for local models. This may cause context overflow errors.'

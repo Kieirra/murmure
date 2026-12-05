@@ -21,6 +21,7 @@ export const ResultCardPreview = ({ children, size = 'default', surface = 'overl
     return (
         <div
             className={clsx(
+                'dark',
                 'relative overflow-hidden rounded-t-lg border pb-3',
                 surface === 'field' ? 'border-input bg-field' : 'border-neutral-800 bg-black',
                 isLarge ? 'px-3 pt-2' : 'px-2.5 pt-1.5'

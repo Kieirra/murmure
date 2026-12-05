@@ -15,8 +15,8 @@ export const WaylandClipboardFallbackCard = () => {
     }
 
     return (
-        <div className="w-full flex items-center gap-3 rounded-r-md border border-l-2 border-input border-l-sky-500 bg-surface-header py-2 pl-4 pr-2">
-            <Clipboard className="w-4 h-4 shrink-0 text-sky-400" />
+        <div className="w-full flex items-center gap-3 rounded-r-md border border-l-2 border-input border-l-highlight-500 bg-surface-header py-2 pl-4 pr-2">
+            <Clipboard className="w-4 h-4 shrink-0 text-highlight-400" />
             <div className="flex-1 min-w-0">
                 <Typography.Paragraph className="text-foreground text-xs">
                     {t("Transcription didn't show up in your app? Press Ctrl+V, it's in your clipboard.")}

@@ -91,6 +91,9 @@ pub fn execute_import(
             current.result_panel_mode =
                 crate::settings::normalize_result_panel_mode(&s.result_panel_mode).to_string();
             current.result_panel_duration_secs = s.result_panel_duration_secs;
+            if let Some(ref theme) = s.theme {
+                current.theme = crate::settings::normalize_theme(theme).to_string();
+            }
             imported_categories.push("settings");
         }
 
@@ -367,6 +370,8 @@ pub fn apply_hot_reload_side_effects(app: &AppHandle) {
     if let Ok(level) = settings.log_level.parse::<log::LevelFilter>() {
         log::set_max_level(level);
     }
+
+    crate::utils::window_theme::apply_main_window_theme(app, &settings.theme);
 
     let llm_settings = crate::llm::helpers::load_llm_connect_settings(app);
     let _ = app.emit("llm-settings-updated", &llm_settings);

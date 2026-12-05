@@ -28,7 +28,7 @@ export const CliCommandRow = ({ label, command }: CliCommandRowProps) => {
                 className="shrink-0"
                 data-testid={`cli-copy-${command}`}
             >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                 <span className="ml-1">{copied ? t('Copied') : t('Copy')}</span>
             </Button>
         </div>

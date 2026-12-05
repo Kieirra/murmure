@@ -237,6 +237,7 @@ pub fn run() {
             app.manage(crate::overlay::overlay::PendingFlashState::default());
 
             let mut s = settings::load_settings(app.handle());
+            crate::utils::window_theme::apply_main_window_theme(app.handle(), &s.theme);
 
             #[cfg(target_os = "macos")]
             {
@@ -539,6 +540,7 @@ pub fn run() {
             set_formatting_settings,
             validate_regex,
             set_log_level,
+            set_theme,
             set_keep_recordings,
             set_remove_hesitations,
             get_recordings_dir,

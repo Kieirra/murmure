@@ -97,6 +97,7 @@ pub struct SystemSettings {
     pub streaming_max_lines: u32,
     pub result_panel_mode: String,
     pub result_panel_duration_secs: u64,
+    pub theme: Option<String>,
 }
 
 impl Default for SystemSettings {
@@ -125,6 +126,7 @@ impl Default for SystemSettings {
             streaming_max_lines: 5,
             result_panel_mode: "command".to_string(),
             result_panel_duration_secs: 5,
+            theme: None,
         }
     }
 }

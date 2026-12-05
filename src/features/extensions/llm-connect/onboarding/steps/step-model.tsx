@@ -277,7 +277,7 @@ export const StepModel = ({
 
             <div className="flex flex-col items-center gap-4 w-full">
                 {error && (
-                    <div className="flex items-center gap-2 text-red-400 bg-red-400/10 px-4 py-2 rounded-lg text-sm animate-in fade-in slide-in-from-bottom-2">
+                    <div className="flex items-center gap-2 text-destructive bg-destructive/10 px-4 py-2 rounded-lg text-sm animate-in fade-in slide-in-from-bottom-2">
                         <AlertCircle className="w-4 h-4" />
                         {error}
                     </div>

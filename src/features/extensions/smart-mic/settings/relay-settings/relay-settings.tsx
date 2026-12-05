@@ -49,7 +49,7 @@ export const RelaySettings = ({
                         </ExternalLink>
                     </div>
                     {relayEnabled && (
-                        <div className="flex items-center gap-1.5 text-xs text-yellow-300/90">
+                        <div className="flex items-center gap-1.5 text-xs text-warning">
                             <AlertTriangle className="w-3 h-3 shrink-0" />
                             {t(
                                 'When using an external relay, audio data transits through the relay server. For sensitive data, use a self-hosted relay.'

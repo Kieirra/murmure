@@ -26,11 +26,11 @@ export const SettingsUI = {
                 <div className="flex items-center gap-2 px-4 py-4 border-b border-surface-border bg-surface-header rounded-t-[5px]">
                     {Icon && (
                         <Icon
-                            className={clsx('w-5 h-5', iconColor == null && 'text-sky-400')}
+                            className={clsx('w-5 h-5', iconColor == null && 'text-highlight-400')}
                             style={{ color: iconColor }}
                         />
                     )}
-                    <span data-testid={titleTestId} className="font-medium text-base text-sky-400">
+                    <span data-testid={titleTestId} className="font-medium text-base text-highlight-400">
                         {title}
                     </span>
                     {aside != null && <div className="ml-auto">{aside}</div>}

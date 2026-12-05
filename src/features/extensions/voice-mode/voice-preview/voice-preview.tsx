@@ -1,6 +1,6 @@
 import { Check, Mic } from 'lucide-react';
 import { useTranslation } from '@/i18n';
-import { PALETTES } from '@/components/lib/color-scheme';
+import { ACCENT_COLORS } from '@/components/lib/color-scheme';
 import { PreviewCell } from '@/features/extensions/extension-demo/preview-cell/preview-cell';
 import { PreviewArrow } from '@/features/extensions/extension-demo/preview-arrow/preview-arrow';
 
@@ -11,7 +11,7 @@ interface VoicePreviewProps {
 
 export const VoicePreview = ({ recordWord, submitWord }: VoicePreviewProps) => {
     const { t } = useTranslation();
-    const accentColor = PALETTES.standard.accent;
+    const accentColor = ACCENT_COLORS.standard;
     const sampleText = t('See you at noon.');
 
     return (

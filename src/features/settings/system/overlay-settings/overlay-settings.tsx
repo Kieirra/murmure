@@ -39,7 +39,7 @@ export const OverlaySettings = () => {
             <SettingsUI.Item>
                 <div className="w-full space-y-2">
                     <span className="text-muted-foreground text-xs">{t('Preview')}</span>
-                    <div className="flex flex-col items-center mx-auto">
+                    <div className="dark flex flex-col items-center mx-auto">
                         {(() => {
                             const visualizer = (
                                 <div

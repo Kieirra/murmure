@@ -134,7 +134,7 @@ export const UpdateChecker = ({ className = '' }: UpdateCheckerProps) => {
                 href="https://github.com/Kieirra/murmure/releases/latest"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-xs transition-colors flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer text-sky-500 hover:text-sky-400 hover:bg-sky-500/10 ${className}`}
+                className={`text-xs transition-colors flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer text-highlight-500 hover:text-highlight-400 hover:bg-highlight-500/10 ${className}`}
             >
                 <Download className="w-4 h-4" />
                 <span>{t('Update available')}</span>
@@ -148,7 +148,7 @@ export const UpdateChecker = ({ className = '' }: UpdateCheckerProps) => {
             disabled={isDisabled || !isClickable}
             className={`text-xs transition-colors flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer disabled:opacity-50 ${
                 updateAvailable && !isInstalling
-                    ? 'text-sky-500 hover:text-sky-400 hover:bg-sky-500/10'
+                    ? 'text-highlight-500 hover:text-highlight-400 hover:bg-highlight-500/10'
                     : 'text-muted-foreground hover:text-foreground hover:bg-accent'
             } ${className}`}
         >

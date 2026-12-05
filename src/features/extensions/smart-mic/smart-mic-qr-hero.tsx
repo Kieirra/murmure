@@ -36,7 +36,7 @@ export const SmartMicQrHero = ({ qrCodeDataUri, resetTokens }: SmartMicQrHeroPro
                     {t('Reset QR Code')}
                 </Page.SecondaryButton>
                 <div className="mt-2 flex items-start gap-2 rounded-md bg-muted/40 px-2.5 py-2 text-xs text-muted-foreground max-w-md">
-                    <Lightbulb className="w-4 h-4 mt-0.5 shrink-0 text-cyan-400" />
+                    <Lightbulb className="w-4 h-4 mt-0.5 shrink-0 text-highlight-400" />
                     <span>
                         {t(
                             'After scanning, use "Add to Home Screen" in your browser to install it as an app, no need to rescan.'

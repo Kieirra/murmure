@@ -8,7 +8,10 @@ export const InternalLink = ({ children, className, ...props }: InternalLinkProp
     return (
         <Link
             {...props}
-            className={clsx('text-sky-400 hover:text-sky-300 underline underline-offset-2 font-bold', className)}
+            className={clsx(
+                'text-highlight-400 hover:text-highlight-300 underline underline-offset-2 font-bold',
+                className
+            )}
         >
             {children}
         </Link>

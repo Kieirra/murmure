@@ -95,7 +95,7 @@ export const About = () => {
     const yearDisplay = currentYear <= 2025 ? '2025' : `2025-${currentYear}`;
 
     return (
-        <main className="isolate relative flex flex-col items-center text-center pt-4">
+        <main className="dark isolate relative flex flex-col items-center text-center pt-4">
             <StarryBackground className="fixed inset-0 -z-10" />
 
             <motion.div

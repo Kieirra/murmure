@@ -33,7 +33,7 @@ export const ExportSection = () => {
 
     return (
         <div className="space-y-4">
-            <Typography.Title className="font-semibold text-sky-400!">{t('Export')}</Typography.Title>
+            <Typography.Title className="font-semibold text-highlight-400!">{t('Export')}</Typography.Title>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Info className="h-3.5 w-3.5 shrink-0" />
                 <span>{t('API key and microphone selection are never exported.')}</span>

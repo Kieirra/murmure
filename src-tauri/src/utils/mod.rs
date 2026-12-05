@@ -7,3 +7,4 @@ pub mod resources;
 pub mod wayland_inject;
 #[cfg(target_os = "linux")]
 pub mod wayland_xkb;
+pub mod window_theme;

@@ -236,7 +236,7 @@ export const ModeTabs = ({ modes, activeModeIndex, models, updateSettings }: Mod
                         <TabTrigger
                             asChild
                             isActive={isDraggedModeActive}
-                            className={clsx('select-none', isDraggedModeActive && 'text-violet-300')}
+                            className={clsx('select-none', isDraggedModeActive && 'text-mode-llm')}
                         >
                             <div>
                                 <span className="truncate">{draggedMode.name}</span>
@@ -264,7 +264,7 @@ export const ModeTabs = ({ modes, activeModeIndex, models, updateSettings }: Mod
                             placeholder={t('Prompt Name')}
                         />
                     </div>
-                    <DialogFooter className="dark">
+                    <DialogFooter>
                         <Page.SecondaryButton variant="ghost" onClick={() => setRenameDialogOpen(false)}>
                             {t('Cancel')}
                         </Page.SecondaryButton>
