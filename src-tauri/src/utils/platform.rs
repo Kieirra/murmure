@@ -239,6 +239,130 @@ fn get_linux_session_type_from_values(
     }
 }
 
+#[cfg(any(test, target_os = "windows"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ForegroundIntegrity {
+    Level(u32),
+    Denied,
+    Unknown,
+}
+
+pub fn foreground_window_is_elevated() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        use windows::Win32::System::Threading::GetCurrentProcess;
+
+        let ours = unsafe { process_integrity_level(GetCurrentProcess()) }.ok();
+        let foreground = foreground_integrity();
+        log::debug!(
+            "Integrity levels: foreground {:?}, Murmure {:?}",
+            foreground,
+            ours
+        );
+        integrity_blocks_input(foreground, ours)
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        false
+    }
+}
+
+#[cfg(any(test, target_os = "windows"))]
+fn integrity_blocks_input(foreground: ForegroundIntegrity, ours: Option<u32>) -> bool {
+    match foreground {
+        ForegroundIntegrity::Level(theirs) => ours.is_some_and(|ours| theirs > ours),
+        ForegroundIntegrity::Denied => true,
+        ForegroundIntegrity::Unknown => false,
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn foreground_integrity() -> ForegroundIntegrity {
+    use windows::Win32::Foundation::{CloseHandle, E_ACCESSDENIED};
+    use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
+
+    let level = unsafe {
+        let window = GetForegroundWindow();
+        if window.is_invalid() {
+            return ForegroundIntegrity::Unknown;
+        }
+        let mut process_id = 0u32;
+        if GetWindowThreadProcessId(window, Some(&mut process_id)) == 0 {
+            return ForegroundIntegrity::Unknown;
+        }
+        OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id).and_then(|process| {
+            let level = process_integrity_level(process);
+            let _ = CloseHandle(process);
+            level
+        })
+    };
+
+    match level {
+        Ok(level) => ForegroundIntegrity::Level(level),
+        Err(e) if e.code() == E_ACCESSDENIED => ForegroundIntegrity::Denied,
+        Err(e) => {
+            log::debug!(
+                "Could not read the foreground window integrity level: {}",
+                e
+            );
+            ForegroundIntegrity::Unknown
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+unsafe fn process_integrity_level(
+    process: windows::Win32::Foundation::HANDLE,
+) -> windows::core::Result<u32> {
+    use windows::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows::Win32::Security::{
+        GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TokenIntegrityLevel,
+        TOKEN_MANDATORY_LABEL, TOKEN_QUERY,
+    };
+    use windows::Win32::System::Threading::OpenProcessToken;
+
+    let mut token = HANDLE::default();
+    OpenProcessToken(process, TOKEN_QUERY, &mut token)?;
+
+    let mut buffer = [0u64; 16];
+    let mut written = 0u32;
+    let queried = GetTokenInformation(
+        token,
+        TokenIntegrityLevel,
+        Some(buffer.as_mut_ptr().cast()),
+        std::mem::size_of_val(&buffer) as u32,
+        &mut written,
+    );
+    let _ = CloseHandle(token);
+    queried?;
+
+    let sid = (*buffer.as_ptr().cast::<TOKEN_MANDATORY_LABEL>()).Label.Sid;
+    let count = u32::from(*GetSidSubAuthorityCount(sid));
+    Ok(*GetSidSubAuthority(sid, count.saturating_sub(1)))
+}
+
+#[cfg(test)]
+mod integrity_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_higher_integrity_level_blocks_input() {
+        const MEDIUM: u32 = 0x2000;
+        const HIGH: u32 = 0x3000;
+        use ForegroundIntegrity::*;
+
+        assert!(integrity_blocks_input(Level(HIGH), Some(MEDIUM)));
+        assert!(!integrity_blocks_input(Level(MEDIUM), Some(MEDIUM)));
+        assert!(!integrity_blocks_input(Level(HIGH), Some(HIGH)));
+        assert!(!integrity_blocks_input(Level(MEDIUM), Some(HIGH)));
+        assert!(integrity_blocks_input(Denied, Some(MEDIUM)));
+        assert!(!integrity_blocks_input(Unknown, Some(MEDIUM)));
+        assert!(!integrity_blocks_input(Level(HIGH), None));
+    }
+}
+
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;

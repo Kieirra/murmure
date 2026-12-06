@@ -128,6 +128,21 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [x] fix(linux): Upgrade Tauri to 2.12 to fix the minimize, maximize and close buttons on Wayland https://github.com/Kieirra/murmure/issues/502
 - [x] chore(deps): Upgrade ONNX Runtime to 1.31 on every platform, macOS Intel included, so dependencies and Rust are no longer locked to old versions
 - [x] feat(theme): Add a light theme and a System option that follows the OS theme https://github.com/Kieirra/murmure/issues/348
+- [x] fix(linux): Keep the recording overlay fully drawn with WebKitGTK 2.54 and later
+- [x] fix(macos): Paste and copy with the right key on Dvorak, Bépo and other keyboard layouts
+- [x] fix(linux): Give the tray icon a stable ID so desktops remember its settings
+- [x] fix(overlay): Translate the cancel button and the microphone and partial transcription errors
+- [x] fix(transcription): Do not paste a transcription that only contains punctuation
+- [x] fix(windows): Block the browser menu on the overlay and the reload and print shortcuts in the main window
+- [x] fix(macos): Show the overlay on the screen of the cursor with Retina and external displays
+- [x] feat(updater): Setting to turn off the update check on launch
+- [x] feat(insertion): Optional Enter or Ctrl+Enter after the dictated text is inserted
+- [x] feat(shortcuts): Hybrid record mode, the new default, hold for push to talk, press briefly to toggle
+- [x] fix(formatting): Smart rules only replace whole words, a rule no longer changes the middle of a longer word
+- [x] feat(overlay): Warn when the microphone only sends silence
+- [x] feat(windows): Warn when Windows blocks the paste into an app running as administrator, and keep the text in the clipboard
+- [x] fix(audio): Restore the volume of apps whose sound stopped during the dictation, and restore the right output device on Windows and macOS
+- [x] feat(i18n): Interface in German, Spanish, Italian, Portuguese and Polish
 - [ ] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
 
 ### Backlog

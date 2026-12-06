@@ -5,6 +5,7 @@ import { relaunch } from '@tauri-apps/plugin-process';
 import { RefreshCcw, Download } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import { logError, logWarn } from '@/components/lib/log';
+import { AppSettings } from '@/features/settings/settings.types';
 
 type UpdateCheckerProps = {
     className?: string;
@@ -25,7 +26,15 @@ export const UpdateChecker = ({ className = '' }: UpdateCheckerProps) => {
     const contentLengthRef = useRef(0);
 
     useEffect(() => {
-        void checkForUpdates();
+        invoke<AppSettings>('get_all_settings')
+            .then((settings) => {
+                if (settings.check_updates_on_launch) {
+                    void checkForUpdates();
+                }
+            })
+            .catch((e) => {
+                logWarn('Failed to load update check setting', e);
+            });
         invoke<boolean>('is_pacman_managed')
             .then(setIsPacmanManaged)
             .catch((e) => {

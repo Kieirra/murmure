@@ -3479,6 +3479,7 @@ dependencies = [
  "unicode-normalization",
  "url",
  "uuid",
+ "webkit2gtk-sys",
  "windows 0.62.2",
  "windows-sys 0.61.2",
  "xkbcommon",

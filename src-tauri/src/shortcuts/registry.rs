@@ -5,11 +5,7 @@ use std::sync::atomic::Ordering;
 
 impl ShortcutRegistry {
     pub fn from_settings(settings: &crate::settings::types::AppSettings) -> Self {
-        let activation_mode = if settings.record_mode == "toggle_to_talk" {
-            ActivationMode::ToggleToTalk
-        } else {
-            ActivationMode::PushToTalk
-        };
+        let activation_mode = ActivationMode::from_setting(&settings.record_mode);
 
         let mut bindings: Vec<ShortcutBinding> = Vec::new();
 
@@ -182,6 +178,10 @@ impl crate::shortcuts::types::ShortcutState {
 
     pub fn set_capture_available(&self, value: bool) {
         self.capture_available.store(value, Ordering::SeqCst)
+    }
+
+    pub fn is_toggled(&self) -> bool {
+        self.is_toggled.load(Ordering::SeqCst)
     }
 
     pub fn set_toggled(&self, value: bool) {

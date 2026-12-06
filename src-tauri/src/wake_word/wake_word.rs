@@ -1,5 +1,5 @@
 use crate::audio::helpers::resample;
-use crate::audio::types::{AudioState, RecordingMode, RecordingTrigger};
+use crate::audio::types::{AudioState, RecordingMode, RecordingTrigger, SubmitKey};
 use crate::audio::vad::{AdaptiveVad, VoiceActivity};
 use crate::engine::transcription_engine::TranscriptionEngine;
 use crate::shortcuts::types::{recording_state, RecordingSource};
@@ -831,7 +831,6 @@ fn trigger_recording(app: &AppHandle, mode: RecordingMode) {
 }
 
 fn trigger_validate(app: &AppHandle) {
-    // Set trigger to Keyboard so auto-enter in write_transcription won't double-fire
     let audio_state = app.state::<AudioState>();
     audio_state.set_recording_trigger(RecordingTrigger::Keyboard);
 
@@ -849,7 +848,6 @@ fn trigger_validate(app: &AppHandle) {
 }
 
 fn trigger_submit(app: &AppHandle) {
-    // Set trigger to Keyboard so auto-enter in write_transcription won't double-fire
     let audio_state = app.state::<AudioState>();
     audio_state.set_recording_trigger(RecordingTrigger::Keyboard);
 
@@ -866,13 +864,13 @@ fn trigger_submit(app: &AppHandle) {
     let path = crate::audio::stop_recording(app);
 
     // Submit presses Enter only after transcription succeeded
-    if path.is_some() {
-        match crate::audio::simulate_enter_key(app) {
+    match (path.is_some(), audio_state.is_submit_key_sent()) {
+        (true, false) => match crate::audio::simulate_submit_key(app, SubmitKey::Enter) {
             Ok(()) => debug!("Submit wake word auto-enter handler completed"),
             Err(e) => error!("Failed to simulate Enter key: {}", e),
-        }
-    } else {
-        debug!("Submit wake word: no transcription produced, skipping Enter");
+        },
+        (true, true) => debug!("Submit wake word: auto submit already sent the key"),
+        (false, _) => debug!("Submit wake word: no transcription produced, skipping Enter"),
     }
 }
 

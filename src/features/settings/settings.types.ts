@@ -7,6 +7,7 @@ export interface SystemSettings {
     copy_to_clipboard: boolean;
     paste_method: string;
     auto_insert: boolean;
+    auto_submit_key: 'off' | 'enter' | 'ctrl_enter';
     persist_history: boolean;
     language: string;
     sound_enabled: boolean;
@@ -27,6 +28,7 @@ export interface SystemSettings {
     wayland_notice_dismissed: boolean;
     wayland_clipboard_fallback_dismissed: boolean;
     theme: string;
+    check_updates_on_launch: boolean;
 }
 
 export interface ShortcutSettings {
@@ -52,7 +54,6 @@ export interface VoiceModeSettings {
     wake_word_cancel: string;
     wake_word_validate: string;
     wake_word_submit: string;
-    auto_enter_after_wake_word: boolean;
     silence_timeout_ms: number;
 }
 

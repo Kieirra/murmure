@@ -149,7 +149,26 @@ fn get_cursor_monitor(app_handle: &AppHandle) -> Option<tauri::Monitor> {
     };
     monitors
         .into_iter()
-        .find(|monitor| is_mouse_within_monitor(mouse_location, monitor.position(), monitor.size()))
+        .find(|monitor| is_mouse_within_monitor_bounds(mouse_location, monitor))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn is_mouse_within_monitor_bounds(mouse_pos: (i32, i32), monitor: &tauri::Monitor) -> bool {
+    is_mouse_within_monitor(mouse_pos, monitor.position(), monitor.size())
+}
+
+#[cfg(target_os = "macos")]
+fn is_mouse_within_monitor_bounds(mouse_pos: (i32, i32), monitor: &tauri::Monitor) -> bool {
+    let scale = monitor.scale_factor();
+    let position = PhysicalPosition::new(
+        (monitor.position().x as f64 / scale) as i32,
+        (monitor.position().y as f64 / scale) as i32,
+    );
+    let size = PhysicalSize::new(
+        (monitor.size().width as f64 / scale) as u32,
+        (monitor.size().height as f64 / scale) as u32,
+    );
+    is_mouse_within_monitor(mouse_pos, &position, &size)
 }
 
 fn get_active_monitor(app_handle: &AppHandle) -> Option<tauri::Monitor> {
@@ -449,7 +468,7 @@ fn result_panel_allows(setting: &str, mode: &str) -> bool {
 }
 
 pub fn should_show_result_panel(app: &AppHandle, mode: &str, text: &str) -> bool {
-    if text.trim().is_empty() {
+    if !crate::audio::clean_recording::has_speech(text) {
         return false;
     }
     let s = settings::load_settings(app);

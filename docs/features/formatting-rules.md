@@ -27,7 +27,7 @@ Create your own find-and-replace rules:
 
 ### Matching Modes
 
-- **Contains** - Matches anywhere in the text
+- **Smart** - Matches whole words, ignores case and surrounding punctuation
 - **Exact match** - Matches the entire transcription
 - **Regex** (v1.8.0+) - Full regular expression support
 

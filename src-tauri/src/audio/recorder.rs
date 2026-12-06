@@ -21,6 +21,8 @@ use tauri::{AppHandle, Emitter, Manager};
 type WavWriterType = WavWriter<BufWriter<File>>;
 type SharedWriter = Arc<Mutex<Option<WavWriterType>>>;
 
+const DIGITAL_SILENCE_MIN_SECS: usize = 2;
+
 // The audible part of start_record.mp3 ends at 190 ms. Capture starts after it so the
 // beep is neither picked up by the microphone nor lowered by the output ducking. The
 // output warmup sent before the microphone opened delays the beep only by its remainder.
@@ -38,7 +40,8 @@ unsafe impl Sync for SendStream {}
 pub struct AudioRecorder {
     writer: SharedWriter,
     stream: SendStream,
-    writer_thread: Option<JoinHandle<()>>,
+    writer_thread: Option<JoinHandle<bool>>,
+    digital_silence: bool,
     app_handle: AppHandle,
     start_time: Option<std::time::Instant>,
     previous_default_source: Option<String>,
@@ -109,6 +112,7 @@ impl AudioRecorder {
             writer: writer_arc,
             stream: SendStream(Some(stream)),
             writer_thread: Some(writer_thread),
+            digital_silence: false,
             app_handle: app,
             start_time: None,
             previous_default_source,
@@ -136,6 +140,10 @@ impl AudioRecorder {
 
     pub fn sample_rate(&self) -> u32 {
         self.sample_rate
+    }
+
+    pub fn digital_silence(&self) -> bool {
+        self.digital_silence
     }
 
     pub fn start(
@@ -167,7 +175,7 @@ impl AudioRecorder {
 
     fn restore_output_volume(&mut self) {
         if let Some(state) = self.lowered_output.take() {
-            crate::audio::output_volume::restore_and_clear(&self.app_handle, &state);
+            crate::audio::output_volume::restore_and_save_pending(&self.app_handle, &state);
         }
     }
 
@@ -183,7 +191,7 @@ impl AudioRecorder {
 
         if let Some(handle) = self.writer_thread.take() {
             let drain_start = std::time::Instant::now();
-            let _ = handle.join();
+            self.digital_silence = handle.join().unwrap_or(false);
             debug!("Writer thread drained in {:?}", drain_start.elapsed());
         }
 
@@ -230,7 +238,7 @@ fn build_stream(
     config: &cpal::SupportedStreamConfig,
     writer: SharedWriter,
     ctx: WriterThreadCtx,
-) -> Result<(cpal::Stream, JoinHandle<()>)> {
+) -> Result<(cpal::Stream, JoinHandle<bool>)> {
     let (tx, rx) = mpsc::channel::<Vec<f32>>();
 
     let stream = match config.sample_format() {
@@ -294,7 +302,7 @@ fn spawn_writer_thread(
     rx: Receiver<Vec<f32>>,
     writer: SharedWriter,
     ctx: WriterThreadCtx,
-) -> JoinHandle<()> {
+) -> JoinHandle<bool> {
     let WriterThreadCtx {
         app,
         recording_trigger,
@@ -326,8 +334,12 @@ fn spawn_writer_thread(
 
         let mut chunker = chunk_cfg.map(|tx| Chunker::new(tx, sample_rate, preview_link.clone()));
         let mut last_keepalive = std::time::Instant::now();
+        let mut heard_signal = false;
+        let mut received_samples: usize = 0;
 
         while let Ok(mono) = rx.recv() {
+            heard_signal = heard_signal || mono.iter().any(|s| *s != 0.0);
+            received_samples += mono.len();
             if !first_buffer_logged {
                 debug!(
                     "First audio buffer after {} ms",
@@ -430,6 +442,8 @@ fn spawn_writer_thread(
         if let Some(chunker) = chunker {
             chunker.flush_remaining();
         }
+
+        !heard_signal && received_samples >= sample_rate as usize * DIGITAL_SILENCE_MIN_SECS
     })
 }
 

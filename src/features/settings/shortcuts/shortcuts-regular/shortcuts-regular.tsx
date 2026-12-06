@@ -7,9 +7,18 @@ import { SettingsUI } from '@/components/settings-ui';
 import { Page } from '@/components/page';
 import { useShortcut, SHORTCUT_CONFIGS } from '../hooks/use-shortcut';
 import { useTranslation } from '@/i18n';
-import { useRecordModeState } from '@/features/settings/system/record-mode-settings/hooks/use-record-mode-state';
+import {
+    RecordMode,
+    useRecordModeState,
+} from '@/features/settings/system/record-mode-settings/hooks/use-record-mode-state';
 import { useLlmExtensionsEnabled } from '@/features/extensions/llm-connect/hooks/use-llm-extensions-enabled';
 import { useLlmModeNames } from '../hooks/use-llm-mode-names';
+
+interface RecordModeTexts {
+    title: string;
+    description: string;
+    testId: string;
+}
 
 export const ShortcutsRegular = () => {
     const { t } = useTranslation();
@@ -75,13 +84,24 @@ export const ShortcutsRegular = () => {
     const dictateLabel = (index: number) => t('Dictate with {{mode}}', { mode: modeName(index) });
     const transformLabel = (index: number) => t('Transform with {{mode}}', { mode: modeName(index) });
 
-    const isPushToTalk = recordMode === 'push_to_talk';
-    const recordTitle = isPushToTalk ? t('Push to talk') : t('Toggle to talk');
-    const recordTestId = isPushToTalk ? 'push-to-talk-button' : 'toggle-to-talk-button';
-
-    const recordDescription = isPushToTalk
-        ? t('Hold to record, release to transcribe.')
-        : t('Starts and stops the recording.');
+    const recordTexts: Record<RecordMode, RecordModeTexts> = {
+        push_to_talk: {
+            title: t('Push to talk'),
+            description: t('Hold to record, release to transcribe.'),
+            testId: 'push-to-talk-button',
+        },
+        toggle_to_talk: {
+            title: t('Toggle to talk'),
+            description: t('Starts and stops the recording.'),
+            testId: 'toggle-to-talk-button',
+        },
+        hold_or_toggle: {
+            title: t('Hybrid (hold or press)'),
+            description: t('Hybrid: hold for a quick dictation, or press briefly to keep recording hands-free.'),
+            testId: 'hold-or-toggle-button',
+        },
+    };
+    const { title: recordTitle, description: recordDescription, testId: recordTestId } = recordTexts[recordMode];
 
     const allShortcuts = [
         { id: 'record', name: recordTitle, value: recordShortcut },

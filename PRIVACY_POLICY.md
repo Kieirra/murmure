@@ -53,7 +53,7 @@ When you use network-related features, standard network metadata (such as your I
 
 Murmure may access the network only for:
 
-- **Checking for updates** (runs automatically on launch; currently not disableable in-app)
+- **Checking for updates** (runs automatically on launch; can be turned off in Settings > System)
 - **Downloading and installing updates** (only when you choose to install an update)
 - **Connecting to an LLM endpoint** (e.g., a local Ollama server, or a remote OpenAI-compatible server you configured)
 - **Serving a local HTTP API** (only if you enable it; it listens on `127.0.0.1` on the configured port)

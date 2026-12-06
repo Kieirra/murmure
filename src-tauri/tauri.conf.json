@@ -18,7 +18,8 @@
                 "minWidth": 890,
                 "minHeight": 720,
                 "backgroundColor": "#18181b",
-                "theme": "Dark"
+                "theme": "Dark",
+                "browserAcceleratorKeys": false
             }
         ],
         "security": {

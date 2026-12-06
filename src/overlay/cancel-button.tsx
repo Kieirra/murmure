@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { X } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from '@/i18n';
 import type { OverlaySize } from './visualizer-config';
 
 const SIZE: Record<OverlaySize, { button: string; icon: number }> = {
@@ -10,12 +11,14 @@ const SIZE: Record<OverlaySize, { button: string; icon: number }> = {
 };
 
 export const CancelButton = ({ size }: { size: OverlaySize }) => {
+    const { t } = useTranslation();
+
     return (
         <button
             type="button"
             data-interactive
-            aria-label="Annuler la dictée"
-            title="Annuler la dictée"
+            aria-label={t('Cancel dictation')}
+            title={t('Cancel dictation')}
             onClick={() => invoke('cancel_recording')}
             className={clsx(
                 'absolute',

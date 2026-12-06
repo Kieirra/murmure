@@ -19,6 +19,10 @@ pub(super) fn strip_and_record(app: &AppHandle, state: &AudioState, text: String
     }
 }
 
+pub(crate) fn has_speech(text: &str) -> bool {
+    text.chars().any(char::is_alphanumeric)
+}
+
 fn strip_trailing_wake_word(text: &str, wake_word: &str) -> String {
     let ww = wake_word.trim();
     if ww.is_empty() {
@@ -113,6 +117,20 @@ pub(super) fn clean_transcription(text: &str, remove_hesitations: bool) -> Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn punctuation_only_text_has_no_speech() {
+        for text in [".", " ? ", "…", "", "   "] {
+            assert!(!has_speech(text), "{:?}", text);
+        }
+    }
+
+    #[test]
+    fn text_with_a_letter_or_digit_has_speech() {
+        for text in ["42", "é", "ok."] {
+            assert!(has_speech(text), "{:?}", text);
+        }
+    }
 
     #[test]
     fn strip_exact_match_single_word() {

@@ -82,6 +82,7 @@ pub struct SystemSettings {
     pub copy_to_clipboard: bool,
     pub paste_method: PasteMethod,
     pub auto_insert: bool,
+    pub auto_submit_key: String,
     pub persist_history: bool,
     pub language: String,
     pub sound_enabled: bool,
@@ -98,12 +99,13 @@ pub struct SystemSettings {
     pub result_panel_mode: String,
     pub result_panel_duration_secs: u64,
     pub theme: Option<String>,
+    pub check_updates_on_launch: bool,
 }
 
 impl Default for SystemSettings {
     fn default() -> Self {
         Self {
-            record_mode: "push_to_talk".to_string(),
+            record_mode: "hold_or_toggle".to_string(),
             overlay_mode: "recording".to_string(),
             overlay_position: "bottom".to_string(),
             api_enabled: false,
@@ -111,6 +113,7 @@ impl Default for SystemSettings {
             copy_to_clipboard: false,
             paste_method: PasteMethod::default(),
             auto_insert: true,
+            auto_submit_key: "off".to_string(),
             persist_history: false,
             language: "default".to_string(),
             sound_enabled: true,
@@ -127,6 +130,7 @@ impl Default for SystemSettings {
             result_panel_mode: "command".to_string(),
             result_panel_duration_secs: 5,
             theme: None,
+            check_updates_on_launch: true,
         }
     }
 }
@@ -140,7 +144,6 @@ pub struct VoiceModeSettings {
     pub wake_word_cancel: String,
     pub wake_word_validate: String,
     pub wake_word_submit: String,
-    pub auto_enter_after_wake_word: bool,
     pub silence_timeout_ms: u64,
 }
 
@@ -153,7 +156,6 @@ impl Default for VoiceModeSettings {
             wake_word_cancel: "alix cancel".to_string(),
             wake_word_validate: "alix validate".to_string(),
             wake_word_submit: "thank you alix".to_string(),
-            auto_enter_after_wake_word: false,
             silence_timeout_ms: 1500,
         }
     }

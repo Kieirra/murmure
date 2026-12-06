@@ -8,4 +8,10 @@ pub fn lower(_percent: u8) -> Option<LoweredOutput> {
     None
 }
 
-pub fn restore(_state: &LoweredOutput) {}
+pub fn restore(_state: &LoweredOutput) -> Option<LoweredOutput> {
+    None
+}
+
+pub fn merge_pending(newer: &LoweredOutput, _older: Option<LoweredOutput>) -> LoweredOutput {
+    newer.clone()
+}
