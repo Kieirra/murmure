@@ -1,3 +1,5 @@
+use std::time::{SystemTime, UNIX_EPOCH};
+
 pub const MAX_LOWERED_PERCENT: u8 = 80;
 
 pub(super) fn lowered_levels(original: &[u32], percent: u8) -> Vec<u32> {
@@ -14,6 +16,13 @@ pub(super) fn levels_match(current: &[u32], expected: &[u32], tolerance: u32) ->
             .iter()
             .zip(expected)
             .all(|(a, b)| a.abs_diff(*b) <= tolerance)
+}
+
+pub(super) fn now_unix_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

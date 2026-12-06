@@ -43,6 +43,7 @@ pub struct AudioState {
     /// post-processing. Unlike `recorder`, reading it never blocks on the
     /// microphone init and it stays true while the LLM finalizes.
     session_active: AtomicBool,
+    submit_key_sent: AtomicBool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +73,12 @@ impl From<u8> for RecordingMode {
             _ => RecordingMode::Standard,
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SubmitKey {
+    Enter,
+    CtrlEnter,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -118,6 +125,7 @@ impl AudioState {
             session_gen: AtomicU64::new(0),
             cancel_gen: AtomicU64::new(0),
             session_active: AtomicBool::new(false),
+            submit_key_sent: AtomicBool::new(false),
         }
     }
 
@@ -147,6 +155,14 @@ impl AudioState {
 
     pub fn is_session_active(&self) -> bool {
         self.session_active.load(Ordering::SeqCst)
+    }
+
+    pub fn set_submit_key_sent(&self, sent: bool) {
+        self.submit_key_sent.store(sent, Ordering::SeqCst);
+    }
+
+    pub fn is_submit_key_sent(&self) -> bool {
+        self.submit_key_sent.load(Ordering::SeqCst)
     }
 
     pub fn set_recording_mode(&self, mode: RecordingMode) {

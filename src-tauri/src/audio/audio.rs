@@ -1,9 +1,12 @@
-use crate::audio::clean_recording::strip_and_record;
+use crate::audio::clean_recording::{has_speech, strip_and_record};
 use crate::audio::helpers::{cleanup_recordings, ensure_recordings_dir, generate_unique_wav_name};
 use crate::audio::recorder::AudioRecorder;
-use crate::audio::types::{AudioState, RecorderStartError, RecordingMode, RecordingTrigger};
+use crate::audio::types::{
+    AudioState, RecorderStartError, RecordingMode, RecordingTrigger, SubmitKey,
+};
 use crate::audio::ChunkPipeline;
 use crate::clipboard;
+use crate::clipboard::PasteOutcome;
 use crate::engine::ParakeetEngine;
 use crate::model::Model;
 use crate::overlay::overlay;
@@ -12,10 +15,13 @@ use log::{debug, error, info, warn};
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager};
 
+const ERROR_DISPLAY_MS: u64 = 3000;
+
 pub fn record_audio(app: &AppHandle, mode: RecordingMode) {
     let state = app.state::<AudioState>();
     let my_gen = state.begin_session();
     state.set_session_active(true);
+    state.set_submit_key_sent(false);
     state.set_recording_mode(mode);
     if state.get_recording_trigger() != RecordingTrigger::WakeWord {
         state.set_recording_trigger(RecordingTrigger::Keyboard);
@@ -175,12 +181,14 @@ pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
 
     // Stopping the recorder drains the writer thread, so every chunk (including
     // the final remainder it flushes) is queued before the pipeline finalizes.
+    let mut digital_silence = false;
     {
         let mut recorder_guard = state.recorder.lock();
         if let Some(recorder) = recorder_guard.as_mut() {
             if let Err(e) = recorder.stop(false) {
                 error!("Failed to stop recorder: {}", e);
             }
+            digital_silence = recorder.digital_silence();
         }
         *recorder_guard = None;
     }
@@ -199,7 +207,15 @@ pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
                 "Audio recording stopped; file written to temporary path: {}",
                 p.display()
             );
-            let cancelled = finalize_chunked_session(app, &state, pipeline, p, my_gen, my_cancel);
+            let cancelled = finalize_chunked_session(
+                app,
+                &state,
+                pipeline,
+                p,
+                my_gen,
+                my_cancel,
+                digital_silence,
+            );
             if cancelled {
                 return None;
             }
@@ -223,6 +239,7 @@ fn finalize_chunked_session(
     path: &std::path::Path,
     my_gen: u64,
     my_cancel: u64,
+    digital_silence: bool,
 ) -> bool {
     let processing_started = std::time::Instant::now();
     let audio_secs = crate::audio::helpers::wav_duration_secs(path);
@@ -236,13 +253,15 @@ fn finalize_chunked_session(
     match crate::audio::pipeline::merge_all_chunks(app, accumulated, path, mode, &is_cancelled) {
         Ok(Some(result)) => {
             let text = strip_and_record(app, state, result.text);
-            if let Err(e) = write_transcription(app, &text) {
-                error!("Failed to use clipboard: {}", e);
+            let paste_outcome = write_transcription(app, &text);
+            if paste_outcome == Some(PasteOutcome::Pasted) {
+                submit_after_paste(app, mode);
             }
-            let status = match (result.llm_error.is_some(), text.trim().is_empty()) {
+            let has_text = has_speech(&text);
+            let status = match (result.llm_error.is_some(), has_text) {
                 (true, _) => "llm_error",
-                (false, true) => "empty",
-                (false, false) => "ok",
+                (false, false) => "empty",
+                (false, true) => "ok",
             };
             crate::audio::helpers::log_dictation_done(
                 mode.as_str(),
@@ -257,7 +276,8 @@ fn finalize_chunked_session(
                     RecordingMode::Llm => crate::llm::active_prompt_name(app),
                 });
             }
-            finish_recording_ui(app, result.llm_error);
+            let mic_silent = digital_silence && !has_text;
+            finish_recording_ui(app, result.llm_error, paste_outcome, mic_silent);
         }
         Ok(None) => {
             debug!("Processing cancelled, result discarded");
@@ -280,17 +300,31 @@ fn finalize_chunked_session(
     false
 }
 
-fn finish_recording_ui(app: &AppHandle, llm_error: Option<String>) {
-    match llm_error {
-        Some(llm_err) => {
+fn finish_recording_ui(
+    app: &AppHandle,
+    llm_error: Option<String>,
+    paste_outcome: Option<PasteOutcome>,
+    mic_silent: bool,
+) {
+    match (llm_error, paste_outcome, mic_silent) {
+        (Some(llm_err), _, _) => {
             error!(
                 "LLM processing failed, the original transcription was used: {}",
                 llm_err
             );
             let _ = app.emit("llm-error", llm_err);
-            reset_recording_ui_delayed(app, 3000);
+            reset_recording_ui_delayed(app, ERROR_DISPLAY_MS);
         }
-        None => reset_recording_ui(app),
+        (None, Some(PasteOutcome::Blocked), _) => {
+            let _ = app.emit("paste-blocked-elevated", ());
+            reset_recording_ui_delayed(app, ERROR_DISPLAY_MS);
+        }
+        (None, _, true) => {
+            warn!("Recording contained only digital silence");
+            let _ = app.emit("mic-silent", ());
+            reset_recording_ui_delayed(app, ERROR_DISPLAY_MS);
+        }
+        (None, _, false) => reset_recording_ui(app),
     }
 }
 
@@ -369,13 +403,13 @@ fn reset_recording_ui_delayed(app: &AppHandle, delay_ms: u64) {
     });
 }
 
-pub fn write_transcription(app: &AppHandle, transcription: &str) -> Result<()> {
-    if transcription.trim().is_empty() {
+pub fn write_transcription(app: &AppHandle, transcription: &str) -> Option<PasteOutcome> {
+    if !has_speech(transcription) {
         debug!("Empty transcription, skipping paste");
         if let Err(e) = cleanup_recordings(app) {
             warn!("Failed to cleanup recordings: {}", e);
         }
-        return Ok(());
+        return None;
     }
 
     // Wayland: hide before paste so KWin/Mutter returns focus before Ctrl+V.
@@ -390,9 +424,9 @@ pub fn write_transcription(app: &AppHandle, transcription: &str) -> Result<()> {
         }
     }
 
-    if let Err(e) = clipboard::paste(transcription, app) {
-        error!("Failed to paste text: {}", e);
-    }
+    let paste_outcome = clipboard::paste(transcription, app)
+        .inspect_err(|e| error!("Failed to paste text: {}", e))
+        .ok();
 
     if let Err(e) = cleanup_recordings(app) {
         warn!("Failed to cleanup recordings: {}", e);
@@ -402,32 +436,79 @@ pub fn write_transcription(app: &AppHandle, transcription: &str) -> Result<()> {
         "Transcription written ({} chars)",
         transcription.chars().count()
     );
-    Ok(())
+    paste_outcome
 }
 
-pub fn simulate_enter_key(app: &AppHandle) -> Result<(), String> {
+fn submit_after_paste(app: &AppHandle, mode: RecordingMode) {
+    let settings = crate::settings::load_settings(app);
+    let Some(key) = auto_submit_key(&settings, mode) else {
+        return;
+    };
+    match simulate_submit_key(app, key) {
+        Ok(()) => app.state::<AudioState>().set_submit_key_sent(true),
+        Err(e) => error!("Failed to send the auto submit key: {}", e),
+    }
+}
+
+pub(crate) fn auto_submit_key(
+    settings: &crate::settings::AppSettings,
+    mode: RecordingMode,
+) -> Option<SubmitKey> {
+    if !settings.auto_insert || mode == RecordingMode::Command {
+        return None;
+    }
+    match settings.auto_submit_key.as_str() {
+        "enter" => Some(SubmitKey::Enter),
+        "ctrl_enter" => Some(SubmitKey::CtrlEnter),
+        _ => None,
+    }
+}
+
+pub fn simulate_submit_key(app: &AppHandle, key: SubmitKey) -> Result<(), String> {
     std::thread::sleep(std::time::Duration::from_millis(200));
+    let with_modifier = key == SubmitKey::CtrlEnter;
 
     #[cfg(target_os = "linux")]
     {
         if crate::utils::platform::is_wayland_session() {
-            log::debug!("simulate_enter_key: Wayland path (uinput Enter)");
-            return crate::utils::wayland_inject::enter();
+            log::debug!(
+                "simulate_submit_key: Wayland path (uinput {}Enter)",
+                if with_modifier { "Ctrl+" } else { "" }
+            );
+            return crate::utils::wayland_inject::enter(with_modifier);
         }
     }
 
-    log::debug!("simulate_enter_key: enigo path");
-    use enigo::{Key, Keyboard};
+    log::debug!("simulate_submit_key: enigo path");
+    use enigo::{Direction, Key, Keyboard};
+    #[cfg(target_os = "macos")]
+    let modifier_key = Key::Meta;
+    #[cfg(not(target_os = "macos"))]
+    let modifier_key = Key::Control;
+
     crate::utils::enigo_session::with_enigo(app, |enigo| {
-        enigo
-            .key(Key::Return, enigo::Direction::Click)
-            .map_err(|e| format!("Failed to press Enter: {}", e))
+        if with_modifier {
+            enigo
+                .key(modifier_key, Direction::Press)
+                .map_err(|e| format!("Failed to press modifier key: {}", e))?;
+        }
+        let enter_result = enigo
+            .key(Key::Return, Direction::Click)
+            .map_err(|e| format!("Failed to press Enter: {}", e));
+        if with_modifier {
+            enigo
+                .key(modifier_key, Direction::Release)
+                .map_err(|e| format!("Failed to release modifier key: {}", e))?;
+        }
+        enter_result
     })
 }
 
 pub fn write_last_transcription(app: &AppHandle, transcription: &str) -> Result<()> {
-    if let Err(e) = clipboard::paste_last_transcript(transcription, app) {
-        error!("Failed to paste last transcription: {}", e);
+    match clipboard::paste_last_transcript(transcription, app) {
+        Ok(PasteOutcome::Pasted) => {}
+        Ok(PasteOutcome::Blocked) => overlay::notify_overlay_error(app, "paste-blocked-elevated"),
+        Err(e) => error!("Failed to paste last transcription: {}", e),
     }
 
     debug!(
@@ -455,4 +536,65 @@ pub fn preload_engine(app: &AppHandle) -> Result<()> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings::AppSettings;
+
+    fn settings_with_submit_key(key: &str) -> AppSettings {
+        AppSettings {
+            auto_submit_key: key.to_string(),
+            ..AppSettings::default()
+        }
+    }
+
+    #[test]
+    fn should_press_plain_enter_when_submit_key_is_enter() {
+        let settings = settings_with_submit_key("enter");
+
+        let key = auto_submit_key(&settings, RecordingMode::Standard);
+
+        assert_eq!(key, Some(SubmitKey::Enter));
+    }
+
+    #[test]
+    fn should_add_the_modifier_when_submit_key_is_ctrl_enter() {
+        let settings = settings_with_submit_key("ctrl_enter");
+
+        let key = auto_submit_key(&settings, RecordingMode::Llm);
+
+        assert_eq!(key, Some(SubmitKey::CtrlEnter));
+    }
+
+    #[test]
+    fn should_not_submit_when_submit_key_is_off() {
+        let settings = settings_with_submit_key("off");
+
+        let key = auto_submit_key(&settings, RecordingMode::Standard);
+
+        assert_eq!(key, None);
+    }
+
+    #[test]
+    fn should_not_submit_when_recording_is_a_command() {
+        let settings = settings_with_submit_key("enter");
+
+        let key = auto_submit_key(&settings, RecordingMode::Command);
+
+        assert_eq!(key, None);
+    }
+
+    #[test]
+    fn should_not_submit_when_auto_insert_is_disabled() {
+        let settings = AppSettings {
+            auto_insert: false,
+            ..settings_with_submit_key("enter")
+        };
+
+        let key = auto_submit_key(&settings, RecordingMode::Standard);
+
+        assert_eq!(key, None);
+    }
 }

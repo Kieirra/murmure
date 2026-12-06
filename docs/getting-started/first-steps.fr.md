@@ -22,10 +22,13 @@ Apres avoir installe Murmure, voici comment en tirer le meilleur parti.
 
 Allez dans **Parametres** > **Systeme** pour choisir un mode :
 
-| Mode                      | Fonctionnement                                                 |
-| ------------------------- | -------------------------------------------------------------- |
-| **Push-to-talk** (defaut) | Maintenez le raccourci pour enregistrer, relachez pour arreter |
-| **Toggle-to-talk**        | Appuyez une fois pour demarrer, une fois pour arreter          |
+| Mode                  | Fonctionnement                                                                  |
+| --------------------- | ------------------------------------------------------------------------------- |
+| **Hybride** (defaut)  | Maintenez le raccourci pour une dictee rapide, ou appuyez brievement pour basculer |
+| **Push-to-talk**      | Maintenez le raccourci pour enregistrer, relachez pour arreter                  |
+| **Toggle-to-talk**    | Appuyez une fois pour demarrer, une fois pour arreter                           |
+
+Les modes Hybride et Push-to-talk ne sont pas disponibles sous Wayland, qui utilise Toggle-to-talk.
 
 Pour l'enregistrement mains libres par mot-cle, voir [Mode vocal](../features/voice-mode.md) (fonctionnalite separee dans Extensions).
 

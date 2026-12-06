@@ -8,6 +8,8 @@ import { isMac } from '@/utils/os';
 import { CopyToClipboardSettings } from './copy-to-clipboard-settings/copy-to-clipboard-settings';
 import { PasteMethodSettings } from './paste-method-settings/paste-method-settings';
 import { AutoInsertSettings } from './auto-insert-settings/auto-insert-settings';
+import { AutoSubmitSettings } from './auto-submit-settings/auto-submit-settings';
+import { CheckUpdatesSettings } from './check-updates-settings/check-updates-settings';
 import { HistorySettings } from './history-settings/history-settings';
 import { LanguageSettings } from './language-settings/language-settings';
 import { ThemeSettings } from './theme-settings/theme-settings';
@@ -49,7 +51,11 @@ export const System = () => {
                             <SettingsUI.Separator />
                             <AutoInsertSettings />
                             <SettingsUI.Separator />
+                            <AutoSubmitSettings />
+                            <SettingsUI.Separator />
                             <StartOnBootSettings />
+                            <SettingsUI.Separator />
+                            <CheckUpdatesSettings />
                             {isMac && (
                                 <>
                                     <SettingsUI.Separator />

@@ -29,6 +29,6 @@ pub type LoweredState = LoweredOutput;
 
 pub use helpers::MAX_LOWERED_PERCENT;
 pub use output_volume::{
-    lower_and_persist, restore_and_clear, restore_pending, unsupported_reason,
+    lower_and_persist, restore_and_save_pending, restore_pending, unsupported_reason,
 };
 pub use types::LoweredOutput;

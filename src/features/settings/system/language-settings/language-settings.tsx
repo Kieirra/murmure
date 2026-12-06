@@ -3,13 +3,7 @@ import { Typography } from '@/components/typography';
 import { Languages } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select';
 import { useTranslation } from '@/i18n';
-import { useLanguageState } from './hooks/use-language-state';
-
-const SUPPORTED_LANGUAGES = [
-    { code: 'default', label: 'Default' },
-    { code: 'en', label: 'English' },
-    { code: 'fr', label: 'Français' },
-];
+import { SUPPORTED_LANGUAGES, useLanguageState } from './hooks/use-language-state';
 
 export const LanguageSettings = () => {
     const { t } = useTranslation();
@@ -29,9 +23,10 @@ export const LanguageSettings = () => {
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                    <SelectItem value="default">{t('Default')}</SelectItem>
                     {SUPPORTED_LANGUAGES.map((lang) => (
                         <SelectItem key={lang.code} value={lang.code}>
-                            {t(lang.label)}
+                            {lang.label}
                         </SelectItem>
                     ))}
                 </SelectContent>

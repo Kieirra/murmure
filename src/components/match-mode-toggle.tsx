@@ -19,7 +19,7 @@ const modeLabels: Record<MatchMode, string> = {
 };
 
 const modeDescriptions: Record<MatchMode, string> = {
-    smart: 'Handles surrounding punctuation and case-insensitive.',
+    smart: 'Matches whole words, handles surrounding punctuation and case-insensitive.',
     exact: 'Matches the exact text, case-sensitive.',
     regex: 'Use a regular expression pattern. Case-sensitive by default, add (?i) for case-insensitive.',
 };

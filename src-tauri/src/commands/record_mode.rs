@@ -3,11 +3,7 @@ use tauri::{command, AppHandle, Manager};
 
 #[command]
 pub fn set_record_mode(app_handle: AppHandle, mode: String) {
-    let activation_mode = if mode == "toggle_to_talk" {
-        ActivationMode::ToggleToTalk
-    } else {
-        ActivationMode::PushToTalk
-    };
+    let activation_mode = ActivationMode::from_setting(&mode);
 
     app_handle
         .state::<ShortcutRegistryState>()

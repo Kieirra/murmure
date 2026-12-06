@@ -27,7 +27,7 @@ Creez vos propres regles chercher/remplacer :
 
 ### Modes de correspondance
 
-- **Contient** - Correspond n'importe ou dans le texte
+- **Smart** - Correspond aux mots entiers, ignore la casse et la ponctuation autour
 - **Correspondance exacte** - Correspond a la transcription entiere
 - **Regex** (v1.8.0+) - Expressions regulieres completes
 

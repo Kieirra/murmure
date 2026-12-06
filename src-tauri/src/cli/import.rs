@@ -75,6 +75,8 @@ pub fn execute_import(
             current.copy_to_clipboard = s.copy_to_clipboard;
             current.paste_method = s.paste_method.clone();
             current.auto_insert = s.auto_insert;
+            current.auto_submit_key =
+                crate::settings::normalize_auto_submit_key(&s.auto_submit_key).to_string();
             current.persist_history = s.persist_history;
             current.language = s.language.clone();
             current.sound_enabled = s.sound_enabled;
@@ -91,6 +93,7 @@ pub fn execute_import(
             current.result_panel_mode =
                 crate::settings::normalize_result_panel_mode(&s.result_panel_mode).to_string();
             current.result_panel_duration_secs = s.result_panel_duration_secs;
+            current.check_updates_on_launch = s.check_updates_on_launch;
             if let Some(ref theme) = s.theme {
                 current.theme = crate::settings::normalize_theme(theme).to_string();
             }
@@ -121,7 +124,6 @@ pub fn execute_import(
             current.wake_word_cancel = vm.wake_word_cancel.clone();
             current.wake_word_validate = vm.wake_word_validate.clone();
             current.wake_word_submit = vm.wake_word_submit.clone();
-            current.auto_enter_after_wake_word = vm.auto_enter_after_wake_word;
             current.silence_timeout_ms = vm.silence_timeout_ms;
             imported_categories.push("voice_mode");
         }
@@ -519,5 +521,40 @@ mod tests {
         assert_eq!(category_display_name("llm_connect"), "Prompt Mode");
         assert_eq!(category_display_name("dictionary"), "Dictionary");
         assert_eq!(category_display_name("unknown"), "unknown");
+    }
+
+    #[test]
+    fn should_import_voice_mode_when_old_file_has_the_removed_auto_enter_field() {
+        let content = r#"{
+            "version": 1,
+            "app_version": "1.0.0",
+            "exported_at": "2026-01-01T00:00:00Z",
+            "categories": {
+                "voice_mode": { "auto_enter_after_wake_word": true, "silence_timeout_ms": 2500 }
+            }
+        }"#;
+
+        let voice_mode = parse_export(content)
+            .unwrap()
+            .categories
+            .voice_mode
+            .unwrap();
+
+        assert_eq!(voice_mode.silence_timeout_ms, 2500);
+    }
+
+    #[test]
+    fn should_use_defaults_for_update_check_and_submit_key_when_old_file_lacks_them() {
+        let content = r#"{
+            "version": 1,
+            "app_version": "1.0.0",
+            "exported_at": "2026-01-01T00:00:00Z",
+            "categories": { "settings": { "copy_to_clipboard": true } }
+        }"#;
+
+        let settings = parse_export(content).unwrap().categories.settings.unwrap();
+
+        assert!(settings.check_updates_on_launch);
+        assert_eq!(settings.auto_submit_key, "off");
     }
 }

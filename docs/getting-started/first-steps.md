@@ -22,10 +22,13 @@ After installing Murmure, here's how to get the most out of it.
 
 Go to **Settings** > **System** to pick a recording mode:
 
-| Mode                       | How It Works                                 |
-| -------------------------- | -------------------------------------------- |
-| **Push-to-talk** (default) | Hold the shortcut to record, release to stop |
-| **Toggle-to-talk**         | Press once to start, press again to stop     |
+| Mode                   | How It Works                                                         |
+| ---------------------- | -------------------------------------------------------------------- |
+| **Hybrid** (default)   | Hold the shortcut for a quick dictation, or press briefly to toggle |
+| **Push-to-talk**       | Hold the shortcut to record, release to stop                         |
+| **Toggle-to-talk**     | Press once to start, press again to stop                             |
+
+Hybrid and Push-to-talk are not available on Wayland, which uses Toggle-to-talk.
 
 For hands-free recording with wake words, see [Voice Mode](../features/voice-mode.md) (separate feature in Extensions).
 

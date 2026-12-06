@@ -15,6 +15,14 @@ pub fn normalize_theme(theme: &str) -> &'static str {
     }
 }
 
+pub fn normalize_auto_submit_key(key: &str) -> &'static str {
+    match key {
+        "enter" => "enter",
+        "ctrl_enter" => "ctrl_enter",
+        _ => "off",
+    }
+}
+
 pub fn migrate_legacy_paste_method(settings: &mut serde_json::Value) {
     let Some(object) = settings.as_object_mut() else {
         return;
@@ -59,6 +67,20 @@ mod tests {
     fn unknown_themes_fall_back_to_dark() {
         for theme in ["purple", "", "Dark"] {
             assert_eq!(normalize_theme(theme), "dark");
+        }
+    }
+
+    #[test]
+    fn should_keep_the_submit_key_when_value_is_supported() {
+        for key in ["off", "enter", "ctrl_enter"] {
+            assert_eq!(normalize_auto_submit_key(key), key);
+        }
+    }
+
+    #[test]
+    fn should_fall_back_to_off_when_submit_key_is_unknown() {
+        for key in ["cmd_enter", "", "Enter"] {
+            assert_eq!(normalize_auto_submit_key(key), "off");
         }
     }
 }

@@ -136,8 +136,10 @@ pub(super) fn apply_custom_rule(
         MatchMode::Smart => {
             let escaped_trigger = regex::escape(trigger);
             let pattern = format!(
-                r"(?i)(?P<pre>(?:[,\.]\s|\s)?){escaped}[,\.]?",
-                escaped = escaped_trigger
+                r"(?i)(?P<pre>(?:[,\.]\s|\s)?){start}{escaped}{end}[,\.]?",
+                start = word_boundary_if(trigger.chars().next()),
+                escaped = escaped_trigger,
+                end = word_boundary_if(trigger.chars().last()),
             );
             match Regex::new(&pattern) {
                 Ok(re) if replacement.is_empty() => re.replace_all(text, "").to_string(),
@@ -153,6 +155,13 @@ pub(super) fn apply_custom_rule(
             Ok(re) => re.replace_all(text, replacement).to_string(),
             Err(_) => text.to_string(),
         },
+    }
+}
+
+fn word_boundary_if(edge: Option<char>) -> &'static str {
+    match edge {
+        Some(c) if c.is_alphanumeric() || c == '_' => r"\b",
+        _ => "",
     }
 }
 
@@ -338,6 +347,29 @@ mod tests {
     fn smart_mode_strips_trailing_punctuation() {
         let result = apply_custom_rule("hello world.", "world", "earth", &MatchMode::Smart);
         assert_eq!(result, "hello earth");
+    }
+
+    #[test]
+    fn should_keep_longer_words_when_smart_trigger_is_inside_them() {
+        let result = apply_custom_rule(
+            "The story of the repository history",
+            "tory",
+            "tauri",
+            &MatchMode::Smart,
+        );
+        assert_eq!(result, "The story of the repository history");
+    }
+
+    #[test]
+    fn should_replace_the_whole_word_when_smart_trigger_matches_it() {
+        let result = apply_custom_rule("I use tory, daily", "tory", "tauri", &MatchMode::Smart);
+        assert_eq!(result, "I use tauri daily");
+    }
+
+    #[test]
+    fn should_match_anywhere_when_smart_trigger_edges_are_symbols() {
+        let result = apply_custom_rule("a**b", "**", "", &MatchMode::Smart);
+        assert_eq!(result, "ab");
     }
 
     #[test]

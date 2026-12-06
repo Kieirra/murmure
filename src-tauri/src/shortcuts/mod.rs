@@ -18,6 +18,9 @@ mod platform_macos;
 #[cfg(target_os = "macos")]
 pub mod accessibility_macos;
 
+#[cfg(target_os = "macos")]
+pub(crate) use platform_macos::command_keycode_for_char;
+
 pub use helpers::{keys_to_string, parse_binding_keys};
 pub use modifiers::wait_for_modifiers_released;
 pub use registry::ShortcutRegistryState;

@@ -38,14 +38,15 @@ pub struct AppSettings {
     pub voice_mode_toggle_shortcut: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub dictionary: Vec<String>,
-    pub record_mode: String,      // "push_to_talk" | "toggle_to_talk"
-    pub overlay_mode: String,     // "hidden" | "recording" | "always"
+    pub record_mode: String, // "hold_or_toggle" | "push_to_talk" | "toggle_to_talk"
+    pub overlay_mode: String, // "hidden" | "recording" | "always"
     pub overlay_position: String, // "top" | "bottom"
     pub api_enabled: bool,
     pub api_port: u16,
     pub copy_to_clipboard: bool, // Keeps transcription in clipboard after recording finishes
     pub paste_method: PasteMethod,
     pub auto_insert: bool,
+    pub auto_submit_key: String,
     pub persist_history: bool, // Persists last 5 transcriptions to disk
     pub language: String,      // UI language code (e.g., "en", "fr")
     pub sound_enabled: bool,
@@ -66,7 +67,6 @@ pub struct AppSettings {
     pub wake_word_cancel: String,
     pub wake_word_validate: String,
     pub wake_word_submit: String,
-    pub auto_enter_after_wake_word: bool,
     pub silence_timeout_ms: u64,
     pub show_in_dock: bool,
     pub smartmic_enabled: bool,
@@ -92,6 +92,7 @@ pub struct AppSettings {
     // fallback onboarding card (manual Ctrl+V hint when auto-paste fails).
     pub wayland_clipboard_fallback_dismissed: bool,
     pub theme: String,
+    pub check_updates_on_launch: bool,
 }
 
 impl Default for AppSettings {
@@ -110,19 +111,19 @@ impl Default for AppSettings {
             llm_transform_4_shortcut: "ctrl+alt+shift+4".to_string(),
             voice_mode_toggle_shortcut: "ctrl+shift+0".to_string(),
             dictionary: Vec::new(),
-            // Wayland CLI mode binds shortcuts at the OS level, so Murmure receives no key-release events. Push-to-talk is impossible.
+            // Wayland CLI mode binds shortcuts at the OS level, so Murmure receives no key-release events. Push-to-talk and the hybrid mode are impossible.
             record_mode: {
                 #[cfg(target_os = "linux")]
                 {
                     if crate::utils::platform::is_wayland_session() {
                         "toggle_to_talk".to_string()
                     } else {
-                        "push_to_talk".to_string()
+                        "hold_or_toggle".to_string()
                     }
                 }
                 #[cfg(not(target_os = "linux"))]
                 {
-                    "push_to_talk".to_string()
+                    "hold_or_toggle".to_string()
                 }
             },
             // gtk-layer-shell handles focus/positioning only on wlr-layer-shell
@@ -162,6 +163,7 @@ impl Default for AppSettings {
             },
             paste_method: PasteMethod::default(),
             auto_insert: true,
+            auto_submit_key: "off".to_string(),
             persist_history: false,
             language: "default".to_string(),
             sound_enabled: true,
@@ -180,7 +182,6 @@ impl Default for AppSettings {
             wake_word_cancel: "alix cancel".to_string(),
             wake_word_validate: "alix validate".to_string(),
             wake_word_submit: "thank you alix".to_string(),
-            auto_enter_after_wake_word: false,
             silence_timeout_ms: 1500,
             show_in_dock: true,
             smartmic_enabled: false,
@@ -202,6 +203,7 @@ impl Default for AppSettings {
             wayland_notice_dismissed: false,
             wayland_clipboard_fallback_dismissed: false,
             theme: "dark".to_string(),
+            check_updates_on_launch: true,
         }
     }
 }

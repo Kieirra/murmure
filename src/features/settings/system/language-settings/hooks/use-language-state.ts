@@ -4,9 +4,14 @@ import { toast } from 'react-toastify';
 import { useTranslation, i18n } from '@/i18n';
 import { logError } from '@/components/lib/log';
 
-const SUPPORTED_LANGUAGES = [
+export const SUPPORTED_LANGUAGES = [
     { code: 'en', label: 'English' },
     { code: 'fr', label: 'Français' },
+    { code: 'de', label: 'Deutsch' },
+    { code: 'es', label: 'Español' },
+    { code: 'it', label: 'Italiano' },
+    { code: 'pl', label: 'Polski' },
+    { code: 'pt', label: 'Português' },
 ];
 
 export const useLanguageState = () => {

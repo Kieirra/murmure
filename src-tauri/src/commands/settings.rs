@@ -16,7 +16,7 @@ pub fn get_current_language(app: AppHandle) -> Result<String, String> {
 
 #[command]
 pub fn set_current_language(app: AppHandle, lang: String) -> Result<(), String> {
-    const SUPPORTED_LANGUAGES: &[&str] = &["default", "en", "fr"];
+    const SUPPORTED_LANGUAGES: &[&str] = &["default", "en", "fr", "de", "es", "it", "pt", "pl"];
 
     if !SUPPORTED_LANGUAGES.contains(&lang.as_str()) {
         return Err(format!("Unsupported language code: {}", lang));
@@ -80,6 +80,20 @@ pub fn set_sound_volume(app: AppHandle, percent: u8) -> Result<(), String> {
 pub fn set_lower_output_while_recording(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut s = crate::settings::load_settings(&app);
     s.lower_output_while_recording = enabled;
+    crate::settings::save_settings(&app, &s)
+}
+
+#[command]
+pub fn set_check_updates_on_launch(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut s = crate::settings::load_settings(&app);
+    s.check_updates_on_launch = enabled;
+    crate::settings::save_settings(&app, &s)
+}
+
+#[command]
+pub fn set_auto_submit_key(app: AppHandle, key: String) -> Result<(), String> {
+    let mut s = crate::settings::load_settings(&app);
+    s.auto_submit_key = crate::settings::normalize_auto_submit_key(&key).to_string();
     crate::settings::save_settings(&app, &s)
 }
 

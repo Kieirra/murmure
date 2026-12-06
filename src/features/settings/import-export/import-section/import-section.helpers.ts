@@ -19,6 +19,9 @@ const applySettings = async (categories: ExportedCategories): Promise<void> => {
     if (settings.auto_insert != null) {
         await invoke('set_auto_insert', { enabled: settings.auto_insert });
     }
+    if (settings.auto_submit_key != null) {
+        await invoke('set_auto_submit_key', { key: settings.auto_submit_key });
+    }
     await invoke('set_persist_history', { enabled: settings.persist_history });
     await invoke('set_current_language', { lang: settings.language });
     await invoke('set_sound_enabled', { enabled: settings.sound_enabled });
@@ -59,6 +62,9 @@ const applySettings = async (categories: ExportedCategories): Promise<void> => {
     if (settings.theme != null) {
         await invoke('set_theme', { theme: settings.theme });
     }
+    if (settings.check_updates_on_launch != null) {
+        await invoke('set_check_updates_on_launch', { enabled: settings.check_updates_on_launch });
+    }
 };
 
 const applyVoiceMode = async (categories: ExportedCategories): Promise<void> => {
@@ -72,7 +78,6 @@ const applyVoiceMode = async (categories: ExportedCategories): Promise<void> => 
     await invoke('set_wake_word_cancel', { word: voiceMode.wake_word_cancel });
     await invoke('set_wake_word_validate', { word: voiceMode.wake_word_validate });
     await invoke('set_wake_word_submit', { word: voiceMode.wake_word_submit });
-    await invoke('set_auto_enter_after_wake_word', { enabled: voiceMode.auto_enter_after_wake_word });
     await invoke('set_silence_timeout_ms', { value: voiceMode.silence_timeout_ms });
 };
 

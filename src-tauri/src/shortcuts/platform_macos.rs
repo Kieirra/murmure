@@ -29,6 +29,7 @@ const kUCKeyTranslateDeadKeysBit: OptionBits = 1 << 31;
 #[allow(non_upper_case_globals)]
 const kUCKeyActionDown: u16 = 0;
 const BUF_LEN: usize = 4;
+const COMMAND_MODIFIER_STATE: u32 = 0x01;
 
 #[link(name = "Cocoa", kind = "framework")]
 #[link(name = "Carbon", kind = "framework")]
@@ -369,6 +370,11 @@ fn keycode_to_char(keycode: u32, modifier_state: u32) -> Option<char> {
             .ok()
             .and_then(|s| s.chars().next())
     }
+}
+
+pub(crate) fn command_keycode_for_char(target: char) -> Option<u16> {
+    (0..128u16)
+        .find(|&keycode| keycode_to_char(keycode as u32, COMMAND_MODIFIER_STATE) == Some(target))
 }
 
 fn char_to_vk(c: char) -> Option<i32> {

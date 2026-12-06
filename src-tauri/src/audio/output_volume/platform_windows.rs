@@ -1,52 +1,78 @@
-use super::helpers::{levels_match, lowered_levels};
+use super::helpers::{levels_match, lowered_levels, now_unix_secs};
 use super::types::LoweredOutput;
 use log::debug;
-use windows::core::Result as ComResult;
+use windows::core::{Error as ComError, Result as ComResult, HSTRING};
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
-use windows::Win32::Media::Audio::{eConsole, eRender, IMMDeviceEnumerator, MMDeviceEnumerator};
+use windows::Win32::Media::Audio::{
+    eConsole, eRender, IMMDevice, IMMDeviceEnumerator, MMDeviceEnumerator,
+};
 use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED,
+    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
+    COINIT_MULTITHREADED,
 };
 
 const TOLERANCE: u32 = 250;
 const SCALE: f32 = 10000.0;
 
 pub fn unsupported_reason() -> Option<String> {
-    match with_com(read_level) {
+    let level = with_com(|| {
+        let device = default_device(&device_enumerator()?)?;
+        read_level(&endpoint_volume(&device)?)
+    });
+    match level {
         Some(_) => None,
         None => Some("no_volume_control".to_string()),
     }
 }
 
 pub fn lower(percent: u8) -> Option<LoweredOutput> {
-    let original = vec![with_com(read_level)?];
-    let applied = lowered_levels(&original, percent);
-    let level = *applied.first()?;
-    with_com(|| write_level(level))?;
-    Some(LoweredOutput {
-        target: String::new(),
-        original,
-        applied,
-        application: None,
+    with_com(|| {
+        let device = default_device(&device_enumerator()?)?;
+        let target = device_id(&device)?;
+        let volume = endpoint_volume(&device)?;
+        let original = vec![read_level(&volume)?];
+        let applied = lowered_levels(&original, percent);
+        let level = applied.first().copied().ok_or_else(ComError::empty)?;
+        write_level(&volume, level)?;
+        Ok(LoweredOutput {
+            target,
+            original,
+            applied,
+            application: None,
+            lowered_at: now_unix_secs(),
+        })
     })
 }
 
-pub fn restore(state: &LoweredOutput) {
-    let Some(current) = with_com(read_level) else {
-        return;
-    };
+pub fn restore(state: &LoweredOutput) -> Option<LoweredOutput> {
+    with_com(|| {
+        let enumerator = device_enumerator()?;
+        let device = if state.target.is_empty() {
+            default_device(&enumerator)?
+        } else {
+            unsafe { enumerator.GetDevice(&HSTRING::from(state.target.as_str())) }?
+        };
+        restore_level(&endpoint_volume(&device)?, state)
+    });
+    None
+}
+
+pub fn merge_pending(newer: &LoweredOutput, _older: Option<LoweredOutput>) -> LoweredOutput {
+    newer.clone()
+}
+
+fn restore_level(volume: &IAudioEndpointVolume, state: &LoweredOutput) -> ComResult<()> {
+    let current = read_level(volume)?;
     if !levels_match(&[current], &state.applied, TOLERANCE) {
         debug!("Output volume changed since it was lowered, keeping the user value");
-        return;
+        return Ok(());
     }
     match state.original.first() {
-        Some(level) => {
-            let level = *level;
-            if with_com(|| write_level(level)).is_none() {
-                debug!("Failed to restore output volume");
-            }
+        Some(level) => write_level(volume, *level),
+        None => {
+            debug!("No output volume to restore");
+            Ok(())
         }
-        None => debug!("No output volume to restore"),
     }
 }
 
@@ -66,22 +92,30 @@ fn with_com<T>(action: impl FnOnce() -> ComResult<T>) -> Option<T> {
     }
 }
 
-fn endpoint_volume() -> ComResult<IAudioEndpointVolume> {
-    unsafe {
-        let enumerator: IMMDeviceEnumerator =
-            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-        let device = enumerator.GetDefaultAudioEndpoint(eRender, eConsole)?;
-        device.Activate(CLSCTX_ALL, None)
-    }
+fn device_enumerator() -> ComResult<IMMDeviceEnumerator> {
+    unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }
 }
 
-fn read_level() -> ComResult<u32> {
-    let volume = endpoint_volume()?;
+fn default_device(enumerator: &IMMDeviceEnumerator) -> ComResult<IMMDevice> {
+    unsafe { enumerator.GetDefaultAudioEndpoint(eRender, eConsole) }
+}
+
+fn device_id(device: &IMMDevice) -> ComResult<String> {
+    let id = unsafe { device.GetId() }?;
+    let text = unsafe { id.to_string() };
+    unsafe { CoTaskMemFree(Some(id.0 as *const _)) };
+    text.map_err(ComError::from)
+}
+
+fn endpoint_volume(device: &IMMDevice) -> ComResult<IAudioEndpointVolume> {
+    unsafe { device.Activate(CLSCTX_ALL, None) }
+}
+
+fn read_level(volume: &IAudioEndpointVolume) -> ComResult<u32> {
     let scalar = unsafe { volume.GetMasterVolumeLevelScalar() }?;
     Ok((scalar * SCALE).round() as u32)
 }
 
-fn write_level(level: u32) -> ComResult<()> {
-    let volume = endpoint_volume()?;
+fn write_level(volume: &IAudioEndpointVolume, level: u32) -> ComResult<()> {
     unsafe { volume.SetMasterVolumeLevelScalar(level as f32 / SCALE, std::ptr::null()) }
 }

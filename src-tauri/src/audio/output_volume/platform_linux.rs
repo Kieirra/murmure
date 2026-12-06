@@ -1,8 +1,10 @@
-use super::helpers::{levels_match, lowered_levels};
+use super::helpers::{levels_match, lowered_levels, now_unix_secs};
 use super::types::LoweredOutput;
 use log::debug;
+use std::time::Duration;
 
 const TOLERANCE: u32 = 655;
+const PENDING_LIFETIME: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
 pub fn unsupported_reason() -> Option<String> {
     let Some(sink) = default_sink() else {
@@ -17,6 +19,7 @@ pub fn unsupported_reason() -> Option<String> {
 pub fn lower(percent: u8) -> Option<Vec<LoweredOutput>> {
     let streams = sink_inputs()?;
     let own_name = own_application_name();
+    let lowered_at = now_unix_secs();
     let mut lowered: Vec<LoweredOutput> = Vec::new();
     let mut skipped = 0usize;
 
@@ -43,6 +46,7 @@ pub fn lower(percent: u8) -> Option<Vec<LoweredOutput>> {
             original,
             applied,
             application: application_name(stream),
+            lowered_at,
         });
     }
 
@@ -50,47 +54,81 @@ pub fn lower(percent: u8) -> Option<Vec<LoweredOutput>> {
         debug!("Skipped {} of our own output streams", skipped);
     }
 
-    if lowered.is_empty() {
-        None
-    } else {
-        Some(lowered)
-    }
+    non_empty(lowered)
 }
 
-pub fn restore(state: &[LoweredOutput]) {
+pub fn restore(state: &[LoweredOutput]) -> Option<Vec<LoweredOutput>> {
     let Some(streams) = sink_inputs() else {
-        return;
+        return non_empty(state.to_vec());
     };
     let mut restored: Vec<String> = Vec::new();
-
-    for entry in state {
-        let stream = streams.iter().find(|stream| {
-            stream_index(stream).as_deref() == Some(entry.target.as_str())
-                && same_application(stream, entry)
-        });
-        let Some(stream) = stream else {
-            continue;
-        };
-        if !is_at_lowered_level(stream, entry) {
-            debug!(
-                "Stream {} volume changed since it was lowered, keeping the user value",
-                entry.target
-            );
-            continue;
-        }
-        if set_sink_input_volume(&entry.target, &entry.original).is_none() {
-            debug!("Failed to restore volume of stream {}", entry.target);
-            continue;
-        }
-        restored.push(entry.target.clone());
-    }
+    let mut settled: Vec<bool> = state
+        .iter()
+        .map(|entry| restore_by_index(&streams, entry, &mut restored))
+        .collect();
 
     // The sweep always runs because a stream born during the dictation starts at the level
     // the audio server remembers for the application, even when the recorded stream survived.
     // It comes last so exact matches claim their own index before the sweep can take it.
-    for entry in state {
-        restore_by_application(&streams, entry, &mut restored);
+    for (entry, settled) in state.iter().zip(settled.iter_mut()) {
+        *settled |= restore_by_application(&streams, entry, &mut restored);
     }
+
+    let now = now_unix_secs();
+    let pending: Vec<LoweredOutput> = state
+        .iter()
+        .zip(settled)
+        .filter(|(entry, settled)| stays_pending(entry, *settled, &streams, &restored, now))
+        .map(|(entry, _)| entry.clone())
+        .collect();
+    for entry in &pending {
+        debug!(
+            "Keeping the volume restore of {} pending until its stream comes back",
+            entry.application.as_deref().unwrap_or_default()
+        );
+    }
+    non_empty(pending)
+}
+
+pub fn merge_pending(
+    newer: &[LoweredOutput],
+    older: Option<Vec<LoweredOutput>>,
+) -> Vec<LoweredOutput> {
+    let mut merged = newer.to_vec();
+    merged.extend(
+        older
+            .into_iter()
+            .flatten()
+            .filter(|entry| !newer.iter().any(|recent| same_slot(recent, entry))),
+    );
+    merged
+}
+
+fn restore_by_index(
+    streams: &[serde_json::Value],
+    entry: &LoweredOutput,
+    restored: &mut Vec<String>,
+) -> bool {
+    let stream = streams.iter().find(|stream| {
+        stream_index(stream).as_deref() == Some(entry.target.as_str())
+            && same_application(stream, entry)
+    });
+    let Some(stream) = stream else {
+        return false;
+    };
+    if !is_at_lowered_level(stream, entry) {
+        debug!(
+            "Stream {} volume changed since it was lowered, keeping the user value",
+            entry.target
+        );
+        return false;
+    }
+    if set_sink_input_volume(&entry.target, &entry.original).is_none() {
+        debug!("Failed to restore volume of stream {}", entry.target);
+        return false;
+    }
+    restored.push(entry.target.clone());
+    true
 }
 
 // Browsers drop and recreate their stream on tab churn, and the audio server remembers
@@ -100,10 +138,11 @@ fn restore_by_application(
     streams: &[serde_json::Value],
     entry: &LoweredOutput,
     restored: &mut Vec<String>,
-) {
+) -> bool {
     let Some(application) = entry.application.as_deref() else {
-        return;
+        return false;
     };
+    let mut any_restored = false;
 
     for index in streams_to_restore(streams, entry, restored) {
         if set_sink_input_volume(&index, &entry.original).is_none() {
@@ -115,7 +154,30 @@ fn restore_by_application(
             index, application
         );
         restored.push(index);
+        any_restored = true;
     }
+
+    any_restored
+}
+
+fn stays_pending(
+    entry: &LoweredOutput,
+    settled: bool,
+    streams: &[serde_json::Value],
+    restored: &[String],
+    now: u64,
+) -> bool {
+    let Some(application) = entry.application.as_deref() else {
+        return false;
+    };
+    if settled || now.saturating_sub(entry.lowered_at) > PENDING_LIFETIME.as_secs() {
+        return false;
+    }
+    let has_live_stream = streams
+        .iter()
+        .any(|stream| application_name(stream).as_deref() == Some(application));
+
+    !has_live_stream || !streams_to_restore(streams, entry, restored).is_empty()
 }
 
 fn streams_to_restore(
@@ -144,6 +206,14 @@ fn streams_to_restore(
     targets
 }
 
+fn same_slot(newer: &LoweredOutput, older: &LoweredOutput) -> bool {
+    match (newer.application.as_deref(), older.application.as_deref()) {
+        (Some(recent), Some(previous)) => recent == previous,
+        (None, None) => newer.target == older.target,
+        _ => false,
+    }
+}
+
 fn is_at_lowered_level(stream: &serde_json::Value, entry: &LoweredOutput) -> bool {
     levels_from_object(stream)
         .is_some_and(|current| levels_match(&current, &entry.applied, TOLERANCE))
@@ -156,6 +226,10 @@ fn same_application(stream: &serde_json::Value, entry: &LoweredOutput) -> bool {
         Some(application) => application_name(stream).as_deref() == Some(application),
         None => true,
     }
+}
+
+fn non_empty(entries: Vec<LoweredOutput>) -> Option<Vec<LoweredOutput>> {
+    (!entries.is_empty()).then_some(entries)
 }
 
 fn pactl_stdout(args: &[&str]) -> Option<Vec<u8>> {
@@ -278,6 +352,8 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    const NOW: u64 = 1_800_000_000;
+
     fn sink_input(index: u64, application: &str, level: u32) -> serde_json::Value {
         json!({
             "index": index,
@@ -293,6 +369,17 @@ mod tests {
             original: vec![65536],
             applied: vec![13107],
             application: Some("Brave".to_string()),
+            lowered_at: NOW - 60,
+        }
+    }
+
+    fn lowered_discord(target: &str) -> LoweredOutput {
+        LoweredOutput {
+            target: target.to_string(),
+            original: vec![52000],
+            applied: vec![26000],
+            application: Some("discord".to_string()),
+            lowered_at: NOW - 60,
         }
     }
 
@@ -351,6 +438,7 @@ mod tests {
             original: vec![65536],
             applied: vec![13107],
             application: Some("Brave".to_string()),
+            lowered_at: NOW,
         };
         let brave = json!({ "properties": { "application.name": "Brave" } });
         let firefox = json!({ "properties": { "application.name": "Firefox" } });
@@ -366,6 +454,7 @@ mod tests {
             original: vec![65536],
             applied: vec![13107],
             application: None,
+            lowered_at: NOW,
         };
 
         assert!(same_application(
@@ -403,6 +492,88 @@ mod tests {
         let streams = vec![sink_input(77, "Brave", 45000)];
 
         assert!(streams_to_restore(&streams, &lowered_brave(), &[]).is_empty());
+    }
+
+    #[test]
+    fn settles_an_entry_that_restored_a_stream() {
+        let streams = vec![sink_input(42, "Brave", 13107)];
+
+        assert!(!stays_pending(
+            &lowered_brave(),
+            true,
+            &streams,
+            &["42".to_string()],
+            NOW
+        ));
+    }
+
+    #[test]
+    fn abandons_an_entry_whose_application_plays_at_another_level() {
+        let streams = vec![sink_input(77, "Brave", 45000)];
+
+        assert!(!stays_pending(&lowered_brave(), false, &streams, &[], NOW));
+    }
+
+    #[test]
+    fn keeps_an_entry_whose_application_has_no_stream() {
+        let streams = vec![sink_input(77, "Firefox", 13107)];
+
+        assert!(stays_pending(&lowered_brave(), false, &streams, &[], NOW));
+    }
+
+    #[test]
+    fn keeps_an_entry_whose_stream_failed_to_restore() {
+        let streams = vec![sink_input(77, "Brave", 13107)];
+
+        assert!(stays_pending(&lowered_brave(), false, &streams, &[], NOW));
+    }
+
+    #[test]
+    fn expires_an_entry_older_than_the_pending_lifetime() {
+        let entry = LoweredOutput {
+            lowered_at: NOW - PENDING_LIFETIME.as_secs() - 1,
+            ..lowered_brave()
+        };
+
+        assert!(!stays_pending(&entry, false, &[], &[], NOW));
+    }
+
+    #[test]
+    fn drops_an_entry_without_application_name() {
+        let entry = LoweredOutput {
+            application: None,
+            ..lowered_brave()
+        };
+
+        assert!(!stays_pending(&entry, false, &[], &[], NOW));
+    }
+
+    #[test]
+    fn newer_entries_replace_pending_ones_of_the_same_application() {
+        let newer = vec![LoweredOutput {
+            target: "90".to_string(),
+            ..lowered_brave()
+        }];
+        let older = vec![lowered_brave(), lowered_discord("51")];
+
+        let merged = merge_pending(&newer, Some(older));
+
+        let targets: Vec<&str> = merged.iter().map(|entry| entry.target.as_str()).collect();
+        assert_eq!(targets, vec!["90", "51"]);
+    }
+
+    #[test]
+    fn merging_the_marker_back_drops_unnamed_duplicates_only_on_the_same_index() {
+        let unnamed = |target: &str| LoweredOutput {
+            target: target.to_string(),
+            application: None,
+            ..lowered_brave()
+        };
+
+        let merged = merge_pending(&[unnamed("12")], Some(vec![unnamed("12"), unnamed("13")]));
+
+        let targets: Vec<&str> = merged.iter().map(|entry| entry.target.as_str()).collect();
+        assert_eq!(targets, vec!["12", "13"]);
     }
 
     #[test]

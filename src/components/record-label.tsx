@@ -1,9 +1,17 @@
 import { RenderKeys } from '@/components/render-keys.tsx';
 import { Typography } from '@/components/typography.tsx';
 import { useTranslation } from '@/i18n';
-import { useRecordModeState } from '@/features/settings/system/record-mode-settings/hooks/use-record-mode-state.ts';
+import {
+    RecordMode,
+    useRecordModeState,
+} from '@/features/settings/system/record-mode-settings/hooks/use-record-mode-state.ts';
 import { useShortcut, SHORTCUT_CONFIGS } from '@/features/settings/shortcuts/hooks/use-shortcut.ts';
 import { useIsWayland } from '@/components/hooks/use-linux-session-type';
+
+interface RecordLabelTexts {
+    prefix: string;
+    suffix: string;
+}
 
 export const RecordLabel = () => {
     const isWayland = useIsWayland();
@@ -16,19 +24,17 @@ export const RecordLabel = () => {
         return null;
     }
 
+    const recordLabels: Record<RecordMode, RecordLabelTexts> = {
+        push_to_talk: { prefix: t('Hold'), suffix: t(' to record') },
+        toggle_to_talk: { prefix: t('Toggle'), suffix: t(' to start/stop recording') },
+        hold_or_toggle: { prefix: t('Hold or press'), suffix: t(' to record') },
+    };
+    const { prefix, suffix } = recordLabels[recordMode];
+
     return (
         <Typography.Paragraph className="text-xs absolute bottom-2 left-2">
-            {recordMode === 'push_to_talk' ? (
-                <>
-                    {t('Hold')} <RenderKeys keyString={recordShortcut} />
-                    {t(' to record')}
-                </>
-            ) : (
-                <>
-                    {t('Toggle')} <RenderKeys keyString={recordShortcut} />
-                    {t(' to start/stop recording')}
-                </>
-            )}
+            {prefix} <RenderKeys keyString={recordShortcut} />
+            {suffix}
         </Typography.Paragraph>
     );
 };

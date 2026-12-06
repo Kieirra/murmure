@@ -1,5 +1,5 @@
 use crate::audio::chunking::{ChunkPipeline, Chunker};
-use crate::audio::clean_recording::clean_transcription;
+use crate::audio::clean_recording::{clean_transcription, has_speech};
 use crate::audio::helpers::{read_wav_mono_native, resample, rms};
 use crate::audio::types::{AudioState, RecordingMode};
 use crate::dictionary::{correct_transcription, sync_boost_words, Dictionary};
@@ -110,7 +110,7 @@ pub fn merge_all_chunks(
     if is_cancelled() {
         return Ok(None);
     }
-    if !result.text.trim().is_empty() {
+    if has_speech(&result.text) {
         // 8. Save stats & history
         save_stats_and_history(app, file_path, &result.text)?;
     }
@@ -123,9 +123,9 @@ fn post_process_chunks(
     mode: RecordingMode,
     is_cancelled: &dyn Fn() -> bool,
 ) -> Result<ProcessingResult> {
-    if accumulated.trim().is_empty() {
+    if !has_speech(&accumulated) {
         return Ok(ProcessingResult {
-            text: accumulated,
+            text: String::new(),
             llm_error: None,
         });
     }
@@ -170,7 +170,7 @@ pub fn transcribe_file_with_llm_cancellable(
     let Some(accumulated) = transcribe_file_raw_cancellable(app, file_path, cancelled)? else {
         return Ok(None);
     };
-    if accumulated.trim().is_empty() {
+    if !has_speech(&accumulated) {
         return Ok(Some(ApiLlmTranscription {
             transcription: String::new(),
             outcome: Ok(String::new()),
@@ -345,8 +345,8 @@ pub fn process_recording_from_samples(
     let result = transcribe_samples_direct(app, samples)?;
     let raw_text = result.text;
 
-    if raw_text.trim().is_empty() {
-        return Ok(raw_text);
+    if !has_speech(&raw_text) {
+        return Ok(String::new());
     }
 
     // 2. Deduplicate repeated words

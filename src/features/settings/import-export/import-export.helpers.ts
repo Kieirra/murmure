@@ -72,6 +72,7 @@ export const extractSystemSettings = (all: AppSettings): ExportedSystemSettings 
         copy_to_clipboard: all.copy_to_clipboard,
         paste_method: all.paste_method,
         auto_insert: all.auto_insert,
+        auto_submit_key: all.auto_submit_key,
         persist_history: all.persist_history,
         language: all.language,
         sound_enabled: all.sound_enabled,
@@ -88,6 +89,7 @@ export const extractSystemSettings = (all: AppSettings): ExportedSystemSettings 
         result_panel_mode: all.result_panel_mode,
         result_panel_duration_secs: all.result_panel_duration_secs,
         theme: all.theme,
+        check_updates_on_launch: all.check_updates_on_launch,
     };
 };
 
@@ -99,7 +101,6 @@ export const extractVoiceMode = (all: AppSettings): VoiceModeSettings => {
         wake_word_cancel: all.wake_word_cancel,
         wake_word_validate: all.wake_word_validate,
         wake_word_submit: all.wake_word_submit,
-        auto_enter_after_wake_word: all.auto_enter_after_wake_word,
         silence_timeout_ms: all.silence_timeout_ms,
     };
 };

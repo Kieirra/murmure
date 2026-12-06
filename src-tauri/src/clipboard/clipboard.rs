@@ -1,10 +1,9 @@
 use super::snapshot::ClipboardSnapshot;
+use super::types::PasteOutcome;
 use crate::settings;
 use crate::settings::PasteMethod;
 use enigo::{Key, Keyboard};
-use log::debug;
-#[cfg(target_os = "linux")]
-use log::warn;
+use log::{debug, warn};
 #[cfg(target_os = "linux")]
 use std::process::{Command, Stdio};
 #[cfg(target_os = "linux")]
@@ -12,18 +11,21 @@ use std::sync::OnceLock;
 use tauri::Manager;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
-pub fn paste(text: &str, app_handle: &tauri::AppHandle) -> Result<(), String> {
+pub fn paste(text: &str, app_handle: &tauri::AppHandle) -> Result<PasteOutcome, String> {
     let app_settings = settings::load_settings(app_handle);
     if !app_settings.auto_insert {
         if app_settings.copy_to_clipboard {
             write_clipboard(text, app_handle)?;
         }
-        return Ok(());
+        return Ok(PasteOutcome::Pasted);
     }
     paste_with_delay(text, app_handle, &app_settings, 100)
 }
 
-pub fn paste_last_transcript(text: &str, app_handle: &tauri::AppHandle) -> Result<(), String> {
+pub fn paste_last_transcript(
+    text: &str,
+    app_handle: &tauri::AppHandle,
+) -> Result<PasteOutcome, String> {
     let app_settings = settings::load_settings(app_handle);
     paste_with_delay(text, app_handle, &app_settings, 400)
 }
@@ -38,9 +40,15 @@ fn paste_with_delay(
     app_handle: &tauri::AppHandle,
     app_settings: &settings::AppSettings,
     macos_delay_ms: u64,
-) -> Result<(), String> {
+) -> Result<PasteOutcome, String> {
+    if crate::utils::platform::foreground_window_is_elevated() {
+        write_clipboard(text, app_handle)?;
+        warn!("Foreground window runs as administrator, the text was left in the clipboard");
+        return Ok(PasteOutcome::Blocked);
+    }
+
     if app_settings.paste_method == PasteMethod::Direct {
-        return paste_direct(text, app_handle);
+        return paste_direct(text, app_handle).map(|()| PasteOutcome::Pasted);
     }
 
     let snapshot = ClipboardSnapshot::capture(app_handle);
@@ -86,7 +94,7 @@ fn paste_with_delay(
             .restore(app_handle)
             .map_err(|e| format!("Failed to restore clipboard: {}", e))?;
     }
-    Ok(())
+    Ok(PasteOutcome::Pasted)
 }
 
 pub(crate) fn write_clipboard(text: &str, app_handle: &tauri::AppHandle) -> Result<(), String> {
@@ -329,7 +337,7 @@ fn send_paste(paste_method: &PasteMethod, app_handle: &tauri::AppHandle) -> Resu
     log::debug!("send_paste: enigo path ({:?})", paste_method);
 
     #[cfg(target_os = "macos")]
-    let (modifier_key, key_code) = (Key::Meta, Key::Other(9));
+    let (modifier_key, key_code) = (Key::Meta, command_key(app_handle, 'v', ANSI_V_KEYCODE));
     #[cfg(target_os = "windows")]
     let (modifier_key, key_code) = (Key::Control, Key::Other(0x56));
     #[cfg(target_os = "linux")]
@@ -370,6 +378,43 @@ fn send_paste(paste_method: &PasteMethod, app_handle: &tauri::AppHandle) -> Resu
 
         Ok(())
     })
+}
+
+#[cfg(target_os = "macos")]
+const ANSI_V_KEYCODE: u16 = 9;
+#[cfg(target_os = "macos")]
+const ANSI_C_KEYCODE: u16 = 8;
+#[cfg(target_os = "macos")]
+const KEYCODE_RESOLVE_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(200);
+
+#[cfg(target_os = "macos")]
+fn command_key(app_handle: &tauri::AppHandle, target: char, ansi_keycode: u16) -> Key {
+    match resolve_command_keycode(app_handle, target) {
+        Ok(keycode) => {
+            debug!("Cmd+{} resolved to keycode {}", target, keycode);
+            Key::Other(u32::from(keycode))
+        }
+        Err(e) => {
+            warn!(
+                "Could not resolve Cmd+{} for the active keyboard layout ({}), using ANSI keycode {}",
+                target, e, ansi_keycode
+            );
+            Key::Other(u32::from(ansi_keycode))
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn resolve_command_keycode(app_handle: &tauri::AppHandle, target: char) -> Result<u16, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    app_handle
+        .run_on_main_thread(move || {
+            let _ = tx.send(crate::shortcuts::command_keycode_for_char(target));
+        })
+        .map_err(|e| format!("main thread unavailable: {}", e))?;
+    rx.recv_timeout(KEYCODE_RESOLVE_TIMEOUT)
+        .map_err(|e| format!("no answer from the main thread: {}", e))?
+        .ok_or_else(|| "no key produces it".to_string())
 }
 
 pub fn get_selected_text(app_handle: &tauri::AppHandle) -> Result<String, String> {
@@ -417,7 +462,7 @@ fn send_copy(app_handle: &tauri::AppHandle) -> Result<(), String> {
     log::debug!("send_copy: enigo path");
 
     #[cfg(target_os = "macos")]
-    let (modifier_key, key_code) = (Key::Meta, Key::Other(8)); // 0x08 is C
+    let (modifier_key, key_code) = (Key::Meta, command_key(app_handle, 'c', ANSI_C_KEYCODE));
     #[cfg(target_os = "windows")]
     let (modifier_key, key_code) = (Key::Control, Key::Other(0x43)); // 0x43 is C
     #[cfg(target_os = "linux")]
