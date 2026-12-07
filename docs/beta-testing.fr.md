@@ -18,8 +18,8 @@ Faites ce que vous pouvez, même une seule case nous aide. Commencez par les qua
 
 ### Les essentiels
 
-- [ ] Dictez quelques phrases comme d'habitude, et vérifiez que le texte arrive correctement et sans erreur. Relâchez le raccourci juste après votre dernier mot, et vérifiez que ce mot n'est pas coupé
-- [ ] Dans Paramètres > Système, réglez **Mode d'enregistrement** sur **Hybride (maintenir ou appuyer)**. Maintenez le raccourci pour une courte dictée, puis appuyez brièvement pour démarrer une dictée et appuyez à nouveau pour l'arrêter
+- [ ] Dictez quelques phrases comme d'habitude, et vérifiez que le texte arrive correctement et sans erreur. Arrêtez la dictée juste après votre dernier mot, et vérifiez que ce mot n'est pas coupé
+- [ ] Windows, macOS et Linux X11 : dans Paramètres > Système, réglez **Mode d'enregistrement** sur **Hybride (maintenir ou appuyer)**. Maintenez le raccourci pour une courte dictée, puis appuyez brièvement pour démarrer une dictée et appuyez à nouveau pour l'arrêter
 - [ ] Dans Paramètres > Système, essayez chaque **Thème** (Système, Sombre, Clair), et dites-nous si quelque chose est difficile à lire
 - [ ] Si vous avez mis à jour depuis une ancienne version, vérifiez que vos réglages, raccourcis et votre dictionnaire sont toujours là
 
@@ -57,7 +57,7 @@ Merci pour votre contribution !
 ### Nouveau
 
 - Thème clair, et une option Système qui suit le thème de votre OS. Choisissez-le dans Paramètres > Système > **Thème**. L'overlay reste toujours sombre
-- Nouveau mode d'enregistrement **Hybride**, le nouveau défaut : maintenez le raccourci pour parler, ou appuyez brièvement pour enregistrer sans garder la touche enfoncée
+- Nouveau mode d'enregistrement **Hybride**, le nouveau défaut sous Windows, macOS et Linux X11 : maintenez le raccourci pour parler, ou appuyez brièvement pour enregistrer sans garder la touche enfoncée
 - Interface en allemand, espagnol, italien, portugais et polonais
 - **Envoi automatique après la dictée** : Murmure peut appuyer sur Entrée ou Ctrl+Entrée juste après l'insertion du texte
 - **Vérifier les mises à jour au lancement** peut être désactivé

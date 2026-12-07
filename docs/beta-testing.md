@@ -18,8 +18,8 @@ Do what you can, even one box helps. Start with the four essentials, they take a
 
 ### The essentials
 
-- [ ] Dictate a few sentences like you normally do, and check the text lands correctly and is accurate. Release the shortcut right after your last word, and check the last word is not cut
-- [ ] In Settings > System, set **Record mode** to **Hybrid (hold or press)**. Hold the shortcut for a short dictation, then press it briefly to start a dictation and press it again to stop
+- [ ] Dictate a few sentences like you normally do, and check the text lands correctly and is accurate. Stop the dictation right after your last word, and check the last word is not cut
+- [ ] Windows, macOS and Linux X11: in Settings > System, set **Record mode** to **Hybrid (hold or press)**. Hold the shortcut for a short dictation, then press it briefly to start a dictation and press it again to stop
 - [ ] In Settings > System, try each **Theme** (System, Dark, Light), and tell us if something is hard to read
 - [ ] If you updated from an older version, check that your settings, shortcuts and dictionary are still there
 
@@ -57,7 +57,7 @@ Thank you for your contribution!
 ### New
 
 - Light theme, and a System option that follows the theme of your OS. Choose it in Settings > System > **Theme**. The overlay always stays dark
-- New **Hybrid** record mode, the new default: hold the shortcut for push to talk, or press it briefly to keep recording hands-free
+- New **Hybrid** record mode, the new default on Windows, macOS and Linux X11: hold the shortcut for push to talk, or press it briefly to keep recording hands-free
 - Interface in German, Spanish, Italian, Portuguese and Polish
 - **Auto-send after dictation**: Murmure can press Enter or Ctrl+Enter right after the text is inserted
 - **Check for updates on launch** can be turned off
