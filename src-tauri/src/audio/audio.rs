@@ -19,6 +19,10 @@ const ERROR_DISPLAY_MS: u64 = 3000;
 
 pub fn record_audio(app: &AppHandle, mode: RecordingMode) {
     let state = app.state::<AudioState>();
+    if state.recorder.lock().is_some() {
+        debug!("Recorder still in use by the previous dictation; start ignored");
+        return;
+    }
     let my_gen = state.begin_session();
     state.set_session_active(true);
     state.set_submit_key_sent(false);
@@ -169,14 +173,29 @@ pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
 
     crate::audio::sound::prewarm(app);
 
-    {
-        let mut recorder_guard = state.recorder.lock();
-        if let Some(recorder) = recorder_guard.as_mut() {
-            recorder.close_input();
-        }
+    let post_roll = state
+        .recorder
+        .lock()
+        .as_ref()
+        .map(AudioRecorder::stop_post_roll);
+    if let Some(post_roll) = post_roll {
+        std::thread::sleep(post_roll);
     }
 
-    crate::audio::sound::play_sound(app, crate::audio::sound::Sound::StopRecording);
+    let input_closed = {
+        let mut recorder_guard = state.recorder.lock();
+        match recorder_guard.as_mut() {
+            Some(recorder) => {
+                recorder.close_input();
+                true
+            }
+            None => false,
+        }
+    };
+
+    if input_closed {
+        crate::audio::sound::play_sound(app, crate::audio::sound::Sound::StopRecording);
+    }
     crate::audio::streaming::stop_streaming(&state);
 
     // Stopping the recorder drains the writer thread, so every chunk (including

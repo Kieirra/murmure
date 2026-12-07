@@ -15,7 +15,7 @@ use tauri::Manager;
 /// Capture buffer requested from cpal, in frames. The backend-default size
 /// can silently drop a large share of capture periods, heard as crackling,
 /// robotic audio.
-const CAPTURE_BUFFER_FRAMES: u32 = 4096;
+pub(crate) const CAPTURE_BUFFER_FRAMES: u32 = 4096;
 
 /// Build an input stream asking for the fixed capture buffer first, falling
 /// back to the backend default when the device rejects it. `build` is called

@@ -1,5 +1,5 @@
 use crate::audio::chunking::{ChunkJob, Chunker, PreviewLink};
-use crate::audio::helpers::create_wav_writer;
+use crate::audio::helpers::{create_wav_writer, CAPTURE_BUFFER_FRAMES};
 use crate::audio::output_volume::LoweredState;
 use crate::audio::sound;
 use crate::audio::types::RecordingTrigger;
@@ -30,6 +30,16 @@ const START_BEEP_AUDIBLE_DURATION: std::time::Duration = std::time::Duration::fr
 
 fn start_beep_wait(since_prewarm: std::time::Duration) -> std::time::Duration {
     START_BEEP_AUDIBLE_DURATION + sound::STREAM_WARMUP_DURATION.saturating_sub(since_prewarm)
+}
+
+const STOP_POST_ROLL_MIN: std::time::Duration = std::time::Duration::from_millis(200);
+const STOP_POST_ROLL_MAX: std::time::Duration = std::time::Duration::from_millis(300);
+
+fn stop_post_roll(sample_rate: u32) -> std::time::Duration {
+    std::time::Duration::from_secs(u64::from(CAPTURE_BUFFER_FRAMES))
+        .checked_div(sample_rate)
+        .unwrap_or(STOP_POST_ROLL_MAX)
+        .clamp(STOP_POST_ROLL_MIN, STOP_POST_ROLL_MAX)
 }
 
 // Wrapper to safely store Stream. Stream on macOS doesn't implement Send.
@@ -144,6 +154,10 @@ impl AudioRecorder {
 
     pub fn digital_silence(&self) -> bool {
         self.digital_silence
+    }
+
+    pub fn stop_post_roll(&self) -> std::time::Duration {
+        stop_post_roll(self.sample_rate)
     }
 
     pub fn start(
@@ -475,5 +489,20 @@ mod tests {
             start_beep_wait(Duration::from_millis(800)),
             Duration::from_millis(190)
         );
+    }
+
+    #[test]
+    fn should_wait_the_minimum_post_roll_when_one_capture_period_is_shorter() {
+        assert_eq!(stop_post_roll(48_000), Duration::from_millis(200));
+    }
+
+    #[test]
+    fn should_wait_one_whole_capture_period_when_it_exceeds_the_minimum() {
+        assert_eq!(stop_post_roll(16_000), Duration::from_millis(256));
+    }
+
+    #[test]
+    fn should_cap_the_post_roll_when_the_capture_period_is_too_long() {
+        assert_eq!(stop_post_roll(8_000), Duration::from_millis(300));
     }
 }
