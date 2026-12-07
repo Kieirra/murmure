@@ -66,19 +66,23 @@ jobs:
               shell: pwsh
 
             - name: Build
-              run: pnpm tauri build ${{ inputs.dry && '--no-bundle' || '--bundles msi' }}
+              run: pnpm tauri build --no-bundle
               shell: pwsh
 
             - name: Prepare unsigned inner binaries
               if: ${{ inputs.dry == false }}
               shell: pwsh
               run: |
-                  $PSNativeCommandUseErrorActionPreference = $true
-                  $exe = "src-tauri/target/release/murmure.exe"
-                  New-Item -ItemType Directory -Force -Path "unsigned_inner/msi", "unsigned_inner/nsis" | Out-Null
-                  Copy-Item $exe -Destination "unsigned_inner/msi/murmure.exe"
-                  pnpm tauri bundle --bundles nsis
-                  Copy-Item $exe -Destination "unsigned_inner/nsis/murmure.exe"
+                  $token = "__TAURI_BUNDLE_TYPE_VAR_UNK"
+                  $bytes = [System.IO.File]::ReadAllBytes("src-tauri/target/release/murmure.exe")
+                  $index = [System.Text.Encoding]::Latin1.GetString($bytes).IndexOf($token, [System.StringComparison]::Ordinal)
+                  if ($index -lt 0) { throw "$token not found in murmure.exe" }
+                  foreach ($bundle in @{ msi = "__TAURI_BUNDLE_TYPE_VAR_MSI"; nsis = "__TAURI_BUNDLE_TYPE_VAR_NSS" }.GetEnumerator()) {
+                      $patched = [byte[]]$bytes.Clone()
+                      [System.Text.Encoding]::ASCII.GetBytes($bundle.Value).CopyTo($patched, $index)
+                      $dir = New-Item -ItemType Directory -Force -Path "unsigned_inner/$($bundle.Key)"
+                      [System.IO.File]::WriteAllBytes((Join-Path $dir.FullName "murmure.exe"), $patched)
+                  }
 
             - name: Upload unsigned inner binaries
               if: ${{ inputs.dry == false }}
@@ -109,8 +113,6 @@ jobs:
               run: |
                   $PSNativeCommandUseErrorActionPreference = $true
                   $exe = "src-tauri/target/release/murmure.exe"
-                  $bundleDir = "src-tauri/target/release/bundle"
-                  Remove-Item "$bundleDir/msi", "$bundleDir/nsis" -Recurse -Force
                   Copy-Item "signed_inner/msi/murmure.exe" -Destination $exe -Force
                   pnpm tauri bundle --bundles msi --no-binary-patching
                   Copy-Item "signed_inner/nsis/murmure.exe" -Destination $exe -Force
