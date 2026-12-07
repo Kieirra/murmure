@@ -149,6 +149,7 @@ See [CHANGELOG.md](./CHANGELOG.md).
 
 ### Backlog
 
+- [ ] fix(settings): Do not overwrite the settings with the defaults when the settings file cannot be read https://github.com/Kieirra/murmure/issues/494
 - [ ] feat(updater): Opt-in setting to subscribe to beta (pre-release) updates
 - [ ] (under consideration) feat(draft): Draft Mode to review and edit a transcription before writing (medical use case)
 
