@@ -143,8 +143,9 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [x] feat(windows): Warn when Windows blocks the paste into an app running as administrator, and keep the text in the clipboard
 - [x] fix(audio): Restore the volume of apps whose sound stopped during the dictation, and restore the right output device on Windows and macOS
 - [x] feat(i18n): Interface in German, Spanish, Italian, Portuguese and Polish
+- [x] feat(prompt-mode): Set the reasoning effort sent to an OpenAI-compatible server, thanks to @DeLuke84 for the contribution https://github.com/Kieirra/murmure/issues/520
 - [ ] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
-
+giot 
 ### Backlog
 
 - [ ] feat(updater): Opt-in setting to subscribe to beta (pre-release) updates

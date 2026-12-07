@@ -5,7 +5,7 @@ import { Input } from '@/components/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select';
 import { Cloud, Eye, EyeOff, AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import { ConnectionStatus } from '../../hooks/use-llm-connect';
-import { DEFAULT_REMOTE_URL_PLACEHOLDER, REASONING_EFFORTS, SERVER_DEFAULT_EFFORT } from '../../llm-connect.constants';
+import { DEFAULT_REMOTE_URL_PLACEHOLDER, SERVER_DEFAULT_EFFORT } from '../../llm-connect.constants';
 import { isInsecureRemoteUrl, isLocalOrPrivateUrl } from '../../llm-connect.helpers';
 import { ConnectionButton } from '../connection-button/connection-button';
 
@@ -111,9 +111,9 @@ export const RemoteServerSection = ({
             <SettingsUI.Separator />
             <SettingsUI.Item>
                 <SettingsUI.Description>
-                    <Typography.Title>{t('Reasoning effort')}</Typography.Title>
+                    <Typography.Title>{t('Reasoning')}</Typography.Title>
                     <Typography.Paragraph>
-                        {t('Lower is faster. Not every model accepts every level.')}
+                        {t('How long the model thinks before it answers. None is the fastest.')}
                     </Typography.Paragraph>
                 </SettingsUI.Description>
                 <Select
@@ -124,12 +124,12 @@ export const RemoteServerSection = ({
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value={SERVER_DEFAULT_EFFORT}>{t('Server default')}</SelectItem>
-                        {REASONING_EFFORTS.map((effort) => (
-                            <SelectItem key={effort} value={effort}>
-                                {effort}
-                            </SelectItem>
-                        ))}
+                        <SelectItem value={SERVER_DEFAULT_EFFORT}>{t('Default')}</SelectItem>
+                        <SelectItem value="none">{t('None')}</SelectItem>
+                        <SelectItem value="minimal">{t('Minimal')}</SelectItem>
+                        <SelectItem value="low">{t('Low')}</SelectItem>
+                        <SelectItem value="medium">{t('Medium')}</SelectItem>
+                        <SelectItem value="high">{t('High')}</SelectItem>
                     </SelectContent>
                 </Select>
             </SettingsUI.Item>
