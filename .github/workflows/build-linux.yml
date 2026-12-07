@@ -113,6 +113,7 @@ jobs:
                     rm -f .DirIcon
                     ln -s murmure.png .DirIcon
                     cd ..
+                    chmod -R a+rX squashfs-root
                     wget --https-only -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
                     chmod +x appimagetool-x86_64.AppImage
                     ARCH=x86_64 ./appimagetool-x86_64.AppImage squashfs-root "$APPIMAGE"
