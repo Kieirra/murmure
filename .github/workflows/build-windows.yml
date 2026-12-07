@@ -94,6 +94,11 @@ jobs:
                   retention-days: 1
                   if-no-files-found: error
 
+            - name: Wait for the artifact to be published
+              if: ${{ inputs.dry == false }}
+              run: Start-Sleep -Seconds 60
+              shell: pwsh
+
             - name: SignPath Sign inner binaries
               if: ${{ inputs.dry == false }}
               uses: signpath/github-action-submit-signing-request@v2
@@ -165,6 +170,11 @@ jobs:
                   path: unsigned_artifacts
                   retention-days: 1
                   if-no-files-found: error
+
+            - name: Wait for the artifact to be published
+              if: ${{ inputs.dry == false }}
+              run: Start-Sleep -Seconds 60
+              shell: pwsh
 
             - name: SignPath Sign
               if: ${{ inputs.dry == false }}
