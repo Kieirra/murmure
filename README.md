@@ -145,7 +145,7 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [x] feat(i18n): Interface in German, Spanish, Italian, Portuguese and Polish
 - [x] feat(prompt-mode): Set the reasoning effort sent to an OpenAI-compatible server, thanks to @DeLuke84 for the contribution https://github.com/Kieirra/murmure/issues/520
 - [x] fix(audio): Keep the microphone open a little after the end of the dictation so the last syllable is no longer cut
-- [ ] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
+- [x] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
 giot 
 ### Backlog
 

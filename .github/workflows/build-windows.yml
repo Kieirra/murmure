@@ -66,8 +66,90 @@ jobs:
               shell: pwsh
 
             - name: Build
-              run: pnpm tauri build ${{ inputs.dry && '--no-bundle' || '' }}
+              run: pnpm tauri build --no-bundle
               shell: pwsh
+
+            - name: Prepare unsigned inner binaries
+              if: ${{ inputs.dry == false }}
+              shell: pwsh
+              run: |
+                  $token = "__TAURI_BUNDLE_TYPE_VAR_UNK"
+                  $bytes = [System.IO.File]::ReadAllBytes("src-tauri/target/release/murmure.exe")
+                  $index = [System.Text.Encoding]::Latin1.GetString($bytes).IndexOf($token, [System.StringComparison]::Ordinal)
+                  if ($index -lt 0) { throw "$token not found in murmure.exe" }
+                  foreach ($bundle in @{ msi = "__TAURI_BUNDLE_TYPE_VAR_MSI"; nsis = "__TAURI_BUNDLE_TYPE_VAR_NSS" }.GetEnumerator()) {
+                      $patched = [byte[]]$bytes.Clone()
+                      [System.Text.Encoding]::ASCII.GetBytes($bundle.Value).CopyTo($patched, $index)
+                      $dir = New-Item -ItemType Directory -Force -Path "unsigned_inner/$($bundle.Key)"
+                      [System.IO.File]::WriteAllBytes((Join-Path $dir.FullName "murmure.exe"), $patched)
+                  }
+
+            - name: Upload unsigned inner binaries
+              if: ${{ inputs.dry == false }}
+              id: upload-unsigned-inner
+              uses: actions/upload-artifact@v4
+              with:
+                  name: unsigned-inner-binaries
+                  path: unsigned_inner
+                  retention-days: 1
+                  if-no-files-found: error
+
+            - name: Wait for the artifact to be published
+              if: ${{ inputs.dry == false }}
+              run: Start-Sleep -Seconds 60
+              shell: pwsh
+
+            - name: SignPath Sign inner binaries
+              if: ${{ inputs.dry == false }}
+              uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627
+              with:
+                  api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+                  organization-id: '${{ secrets.SIGNPATH_ORG_ID }}'
+                  project-slug: '${{ secrets.SIGNPATH_PROJECT_SLUG }}'
+                  signing-policy-slug: '${{ secrets.SIGNPATH_POLICY_SLUG }}'
+                  artifact-configuration-slug: 'inner-exe'
+                  github-artifact-id: '${{ steps.upload-unsigned-inner.outputs.artifact-id }}'
+                  wait-for-completion: true
+                  wait-for-completion-timeout-in-seconds: 1800
+                  output-artifact-directory: 'signed_inner'
+
+            - name: Bundle with signed binaries
+              if: ${{ inputs.dry == false }}
+              shell: pwsh
+              run: |
+                  $PSNativeCommandUseErrorActionPreference = $true
+                  $exe = "src-tauri/target/release/murmure.exe"
+                  Copy-Item "signed_inner/msi/murmure.exe" -Destination $exe -Force
+                  pnpm tauri bundle --bundles msi --no-binary-patching
+                  Copy-Item "signed_inner/nsis/murmure.exe" -Destination $exe -Force
+                  pnpm tauri bundle --bundles nsis --no-binary-patching
+
+            - name: Verify inner binaries
+              if: ${{ inputs.dry == false }}
+              shell: pwsh
+              run: |
+                  $PSNativeCommandUseErrorActionPreference = $true
+                  $checkDir = Join-Path $env:RUNNER_TEMP "inner-check"
+                  $nsisDir = Join-Path $checkDir "nsis"
+                  $msiDir = Join-Path $checkDir "msi"
+                  $setup = Get-ChildItem -Path "src-tauri/target/release/bundle/nsis" -Filter *.exe | Select-Object -First 1
+                  $msi = Get-ChildItem -Path "src-tauri/target/release/bundle/msi" -Filter *.msi | Select-Object -First 1
+                  7z e $setup.FullName "-o$nsisDir" murmure.exe -y | Out-Null
+                  $msiexec = Start-Process msiexec.exe -ArgumentList "/a `"$($msi.FullName)`" /qn TARGETDIR=`"$msiDir`"" -Wait -PassThru
+                  if ($msiexec.ExitCode -ne 0) { throw "msiexec /a failed with exit code $($msiexec.ExitCode)" }
+                  $checks = @(
+                      @{ Path = (Join-Path $nsisDir "murmure.exe"); Expected = "NSS"; Other = "MSI" },
+                      @{ Path = (Get-ChildItem -Path $msiDir -Recurse -Filter murmure.exe | Select-Object -First 1).FullName; Expected = "MSI"; Other = "NSS" }
+                  )
+                  foreach ($check in $checks) {
+                      $signature = Get-AuthenticodeSignature $check.Path
+                      if ($signature.Status -ne 'Valid') { throw "$($check.Path) signature status is $($signature.Status)" }
+                      $content = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes($check.Path))
+                      $expected = [regex]::Matches($content, "__TAURI_BUNDLE_TYPE_VAR_$($check.Expected)").Count
+                      $other = [regex]::Matches($content, "__TAURI_BUNDLE_TYPE_VAR_$($check.Other)").Count
+                      if ($expected -le $other) { throw "$($check.Path) is not patched for $($check.Expected)" }
+                      Write-Host "$($check.Path) is signed and patched for $($check.Expected)"
+                  }
 
             - name: Prepare unsigned artifacts
               if: ${{ inputs.dry == false }}
@@ -89,9 +171,14 @@ jobs:
                   retention-days: 1
                   if-no-files-found: error
 
+            - name: Wait for the artifact to be published
+              if: ${{ inputs.dry == false }}
+              run: Start-Sleep -Seconds 60
+              shell: pwsh
+
             - name: SignPath Sign
               if: ${{ inputs.dry == false }}
-              uses: signpath/github-action-submit-signing-request@v2
+              uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627
               with:
                   api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
                   organization-id: '${{ secrets.SIGNPATH_ORG_ID }}'
@@ -99,6 +186,7 @@ jobs:
                   signing-policy-slug: '${{ secrets.SIGNPATH_POLICY_SLUG }}'
                   github-artifact-id: '${{ steps.upload-unsigned-artifact.outputs.artifact-id }}'
                   wait-for-completion: true
+                  wait-for-completion-timeout-in-seconds: 1800
                   output-artifact-directory: 'signed_artifacts'
 
             - name: Restore Tauri signing key
