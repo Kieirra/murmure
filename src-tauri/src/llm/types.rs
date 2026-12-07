@@ -57,6 +57,9 @@ pub struct LLMConnectSettings {
     pub remote_url: String,
     #[serde(default)]
     pub remote_privacy_acknowledged: bool,
+    /// Sent as `reasoning_effort` to the remote server. Empty means the field is omitted.
+    #[serde(default)]
+    pub remote_reasoning_effort: String,
     pub command: LLMCommandSettings,
 }
 
@@ -91,6 +94,7 @@ impl Default for LLMConnectSettings {
             enabled: false,
             remote_url: String::new(),
             remote_privacy_acknowledged: false,
+            remote_reasoning_effort: String::new(),
             command: LLMCommandSettings::default(),
         }
     }
@@ -236,6 +240,8 @@ pub struct OpenAIChatRequest {
     pub stream: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub think: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reasoning_effort: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -270,5 +276,27 @@ mod tests {
         assert!(!settings.enabled);
         assert!(!settings.command.enabled);
         assert_eq!(settings.modes[0].model, "qwen3:8b");
+        assert_eq!(settings.remote_reasoning_effort, "");
+    }
+
+    fn chat_request(reasoning_effort: Option<&str>) -> serde_json::Value {
+        let request = OpenAIChatRequest {
+            model: "m".to_string(),
+            messages: Vec::new(),
+            stream: false,
+            think: None,
+            reasoning_effort: reasoning_effort.map(str::to_string),
+        };
+        serde_json::to_value(request).unwrap()
+    }
+
+    #[test]
+    fn should_omit_reasoning_effort_when_unset() {
+        assert!(chat_request(None).get("reasoning_effort").is_none());
+    }
+
+    #[test]
+    fn should_send_reasoning_effort_when_set() {
+        assert_eq!(chat_request(Some("none"))["reasoning_effort"], "none");
     }
 }

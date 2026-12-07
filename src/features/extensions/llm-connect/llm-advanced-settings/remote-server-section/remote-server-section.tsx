@@ -2,9 +2,10 @@ import { useTranslation } from '@/i18n';
 import { Typography } from '@/components/typography';
 import { SettingsUI } from '@/components/settings-ui';
 import { Input } from '@/components/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select';
 import { Cloud, Eye, EyeOff, AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import { ConnectionStatus } from '../../hooks/use-llm-connect';
-import { DEFAULT_REMOTE_URL_PLACEHOLDER } from '../../llm-connect.constants';
+import { DEFAULT_REMOTE_URL_PLACEHOLDER, REASONING_EFFORTS, SERVER_DEFAULT_EFFORT } from '../../llm-connect.constants';
 import { isInsecureRemoteUrl, isLocalOrPrivateUrl } from '../../llm-connect.helpers';
 import { ConnectionButton } from '../connection-button/connection-button';
 
@@ -23,6 +24,8 @@ interface RemoteServerSectionProps {
     onApiKeyBlur: () => void;
     showApiKey: boolean;
     onToggleShowApiKey: () => void;
+    reasoningEffort: string;
+    onReasoningEffortChange: (effort: string) => void;
 }
 
 export const RemoteServerSection = ({
@@ -40,6 +43,8 @@ export const RemoteServerSection = ({
     onApiKeyBlur,
     showApiKey,
     onToggleShowApiKey,
+    reasoningEffort,
+    onReasoningEffortChange,
 }: RemoteServerSectionProps) => {
     const { t } = useTranslation();
 
@@ -102,6 +107,31 @@ export const RemoteServerSection = ({
                         </Typography.Paragraph>
                     )}
                 </div>
+            </SettingsUI.Item>
+            <SettingsUI.Separator />
+            <SettingsUI.Item>
+                <SettingsUI.Description>
+                    <Typography.Title>{t('Reasoning effort')}</Typography.Title>
+                    <Typography.Paragraph>
+                        {t('Lower is faster. Not every model accepts every level.')}
+                    </Typography.Paragraph>
+                </SettingsUI.Description>
+                <Select
+                    value={reasoningEffort === '' ? SERVER_DEFAULT_EFFORT : reasoningEffort}
+                    onValueChange={(value) => onReasoningEffortChange(value === SERVER_DEFAULT_EFFORT ? '' : value)}
+                >
+                    <SelectTrigger className="w-70">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={SERVER_DEFAULT_EFFORT}>{t('Server default')}</SelectItem>
+                        {REASONING_EFFORTS.map((effort) => (
+                            <SelectItem key={effort} value={effort}>
+                                {effort}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </SettingsUI.Item>
 
             {(remoteError !== null || showPrivacyWarning) && (

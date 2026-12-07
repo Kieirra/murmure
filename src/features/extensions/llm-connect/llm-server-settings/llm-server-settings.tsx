@@ -15,6 +15,10 @@ export const LLMServerSettings = ({ page }: LLMServerSettingsProps) => {
             onInstallModel={() => page.setShowModelSelector(true)}
             remoteUrl={page.settings.remote_url}
             onRemoteUrlChange={(remote_url) => page.updateSettings({ remote_url })}
+            remoteReasoningEffort={page.settings.remote_reasoning_effort}
+            onRemoteReasoningEffortChange={(remote_reasoning_effort) =>
+                page.updateSettings({ remote_reasoning_effort })
+            }
             onTestRemoteConnection={page.handleTestRemoteConnection}
             remoteConnectionStatus={page.remoteConnectionStatus}
             onApiKeyChange={page.storeRemoteApiKey}

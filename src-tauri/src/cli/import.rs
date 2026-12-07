@@ -255,6 +255,8 @@ fn apply_llm_connect(
 ) -> Result<(), String> {
     let has_command_key = imported_json.is_some_and(|value| value.get("command").is_some());
     let has_enabled_key = imported_json.is_some_and(|value| value.get("enabled").is_some());
+    let has_reasoning_effort_key =
+        imported_json.is_some_and(|value| value.get("remote_reasoning_effort").is_some());
     let mut imported = imported.clone();
     crate::llm::helpers::migrate_missing_keys(&mut imported, imported_json);
 
@@ -297,6 +299,12 @@ fn apply_llm_connect(
                 imported.remote_url.clone()
             };
 
+            let remote_reasoning_effort = merge_reasoning_effort(
+                &current.remote_reasoning_effort,
+                &imported.remote_reasoning_effort,
+                has_reasoning_effort_key,
+            );
+
             let command = if has_command_key {
                 imported.command.clone()
             } else {
@@ -313,12 +321,23 @@ fn apply_llm_connect(
                 enabled: merge_enabled(current.enabled, &imported, has_enabled_key),
                 remote_url,
                 remote_privacy_acknowledged: imported.remote_privacy_acknowledged,
+                remote_reasoning_effort,
                 command,
             };
             crate::llm::helpers::save_llm_connect_settings(app, &settings)?;
         }
     }
     Ok(())
+}
+
+/// An imported empty value means "server default" and must replace the local
+/// value. Only a missing key keeps the local value.
+fn merge_reasoning_effort(current: &str, imported: &str, has_key: bool) -> String {
+    if has_key {
+        imported.to_string()
+    } else {
+        current.to_string()
+    }
 }
 
 fn merge_enabled(current: bool, imported: &LLMConnectSettings, has_enabled_key: bool) -> bool {
@@ -508,6 +527,21 @@ mod tests {
         assert_eq!(settings.paste_method, PasteMethod::CtrlV);
         assert!(!settings.auto_insert);
         assert!(settings.copy_to_clipboard);
+    }
+
+    #[test]
+    fn test_merge_reasoning_effort_keeps_current_without_key() {
+        assert_eq!(merge_reasoning_effort("none", "", false), "none");
+    }
+
+    #[test]
+    fn test_merge_reasoning_effort_empty_value_restores_server_default() {
+        assert_eq!(merge_reasoning_effort("none", "", true), "");
+    }
+
+    #[test]
+    fn test_merge_reasoning_effort_uses_imported_value() {
+        assert_eq!(merge_reasoning_effort("", "none", true), "none");
     }
 
     #[test]
