@@ -6,95 +6,96 @@ Merci de participer au programme beta de Murmure ! Vos retours sont précieux po
 
 Téléchargez le fichier qui correspond à votre système :
 
-- **Windows** : [Murmure_x64-setup.exe](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_x64-setup.exe) ou [Murmure_x64.msi](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_x64.msi)
-- **macOS** : [Apple Silicon](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_aarch64_darwin.dmg) ou [Intel](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_x86_64_darwin.dmg)
-- **Linux** : [.deb](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_amd64.deb) (Debian, Ubuntu), [.rpm](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_amd64.rpm) (Fedora), [AppImage](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_amd64.AppImage) ou [.pkg.tar.zst](https://github.com/Kieirra/murmure/releases/download/2.0.2/Murmure_amd64.pkg.tar.zst) (Arch, CachyOS)
+- **Windows** : [Murmure_x64-setup.exe](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_x64-setup.exe) ou [Murmure_x64.msi](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_x64.msi)
+- **macOS** : [Apple Silicon](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_aarch64_darwin.dmg) ou [Intel](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_x86_64_darwin.dmg)
+- **Linux** : [.deb](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_amd64.deb) (Debian, Ubuntu), [.rpm](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_amd64.rpm) (Fedora), [AppImage](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_amd64.AppImage) ou [.pkg.tar.zst](https://github.com/Kieirra/murmure/releases/download/2.1.0/Murmure_amd64.pkg.tar.zst) (Arch, CachyOS)
 
-Installez-le ensuite comme une version normale, voir le guide d'installation pour [Windows](getting-started/windows.md), [macOS](getting-started/macos.md) ou [Linux](getting-started/linux.md). Tous les fichiers sont aussi sur la [page de la pre-release 2.0.2](https://github.com/Kieirra/murmure/releases/tag/2.0.2).
+Installez-le ensuite comme une version normale, voir le guide d'installation pour [Windows](getting-started/windows.md), [macOS](getting-started/macos.md) ou [Linux](getting-started/linux.md). Tous les fichiers sont aussi sur la [page de la pre-release 2.1.0](https://github.com/Kieirra/murmure/releases/tag/2.1.0).
 
 ## Plan de test
 
-Faites ce que vous pouvez, même une seule case nous aide. Commencez par les quatre essentiels, ils prennent environ cinq minutes. Partagez ensuite vos retours dans la [conversation de la beta](https://github.com/Kieirra/murmure/discussions/499), même si tout fonctionne.
+Faites ce que vous pouvez, même une seule case nous aide. Commencez par les quatre essentiels, ils prennent environ cinq minutes. Partagez ensuite vos retours dans la [conversation de la beta](https://github.com/Kieirra/murmure/discussions/529), même si tout fonctionne.
 
 ### Les essentiels
 
-- [ ] Dictez quelques phrases comme d'habitude, et vérifiez que le texte arrive correctement et sans erreur
-- [ ] Dans Paramètres > Système, réglez **Afficher le résultat après la dictée** sur **Toutes les dictées**, dictez, et vérifiez que le résultat s'affiche avec un bouton pour copier, puis disparaît après la durée choisie
-- [ ] Désactivez **Insertion automatique**, dictez, et vérifiez que rien n'est tapé mais que le résultat s'affiche quand même. Utilisez ensuite le raccourci **Coller la dernière transcription** et vérifiez que le texte est collé
+- [ ] Dictez quelques phrases comme d'habitude, et vérifiez que le texte arrive correctement et sans erreur. Relâchez le raccourci juste après votre dernier mot, et vérifiez que ce mot n'est pas coupé
+- [ ] Dans Paramètres > Système, réglez **Mode d'enregistrement** sur **Hybride (maintenir ou appuyer)**. Maintenez le raccourci pour une courte dictée, puis appuyez brièvement pour démarrer une dictée et appuyez à nouveau pour l'arrêter
+- [ ] Dans Paramètres > Système, essayez chaque **Thème** (Système, Sombre, Clair), et dites-nous si quelque chose est difficile à lire
 - [ ] Si vous avez mis à jour depuis une ancienne version, vérifiez que vos réglages, raccourcis et votre dictionnaire sont toujours là
 
 ### Si vous avez plus de temps
 
-- [ ] Ouvrez chaque page une fois, et dites-nous si quelque chose semble cassé, coupé ou difficile à lire
-- [ ] Sur les pages des extensions que vous utilisez, désactivez puis réactivez l'extension avec l'interrupteur à côté du titre, redémarrez Murmure et vérifiez qu'elle est restée comme vous l'avez laissée
-- [ ] Dans Personnaliser > Dictionnaire, supprimez un mot, cliquez sur **Annuler**, et vérifiez que le mot revient
-- [ ] Si vous utilisez le Mode Prompt ou le Mode Commande, activez le Mode Commande, appuyez sur le raccourci Commande sans rien sélectionner et posez une question. Sélectionnez ensuite une phrase et dites « traduis en anglais »
-- [ ] Ouvrez Extensions > API locale, activez-la, et utilisez **Essayer** avec un court fichier WAV
-- [ ] Dictez un texte long, plus d'une minute, et vérifiez qu'il ne manque rien à la fin
-- [ ] Ouvrez le menu de la barre système et vérifiez qu'il est dans votre langue
+- [ ] Dans Paramètres > Système, réglez **Envoi automatique après la dictée** sur **Entrée**, dictez dans une app de messagerie, et vérifiez que le message est envoyé
+- [ ] Si vous parlez allemand, espagnol, italien, portugais ou polonais, passez l'interface dans cette langue dans Paramètres > Système, et dites-nous ce qui sonne faux
+- [ ] Coupez votre micro, lancez une dictée, et vérifiez que l'overlay affiche **Micro muet ou bloqué**
+- [ ] Si vous utilisez le Mode Prompt ou le Mode Commande, annulez une requête pendant qu'elle tourne, et vérifiez que rien n'est écrit ensuite et que la requête suivante fonctionne
+- [ ] Si vous utilisez le Mode Prompt avec un serveur compatible OpenAI, essayez le nouveau réglage **Raisonnement**
+- [ ] Si vous utilisez le Mode Vocal, mettez l'ordinateur en veille, réveillez-le, et vérifiez que le Mode Vocal écoute toujours. Désactivez-le ensuite avec son raccourci et vérifiez qu'il reste désactivé
+- [ ] Si vous utilisez la baisse du volume, lancez de la musique, dictez, et vérifiez que le volume revient à la fin
+- [ ] Si vous avez un Stream Deck ou un autre appareil avec les touches F21 à F24, utilisez une de ces touches comme raccourci
 
 ### Uniquement la ligne qui correspond à votre configuration
 
-- [ ] macOS : fermez la fenêtre de Murmure, cliquez sur l'icône du Dock, et vérifiez que la fenêtre revient
-- [ ] Linux : activez la baisse du volume dans Paramètres > Système, lancez une vidéo dans un nouvel onglet pendant que vous dictez, et vérifiez que son volume revient à la fin
-- [ ] Linux : lancez `murmure --quit` dans un terminal et vérifiez que Murmure se ferme
-- [ ] Linux Wayland : suivez les étapes de la fenêtre de configuration sur la page d'accueil, dictez une fois avec votre raccourci, et vérifiez que le bandeau de configuration a disparu
+- [ ] Windows : si le Contrôle intelligent des applications (Smart App Control) est activé, installez la beta et vérifiez que Murmure démarre. `Get-AuthenticodeSignature "$env:LOCALAPPDATA\murmure\murmure.exe"` doit afficher `Valid` (installation avec le setup.exe)
+- [ ] Windows : dictez dans une app lancée en administrateur, et vérifiez que l'overlay affiche **App admin, faites Ctrl+V** et que le texte est dans le presse-papiers
+- [ ] Windows, ordinateur portable : lancez une dictée et parlez tout de suite, et vérifiez que les premiers mots sont là
+- [ ] macOS : avec une disposition Dvorak, Bépo ou autre, vérifiez que copier et coller utilisent la bonne touche
+- [ ] macOS avec un écran externe : dictez avec le curseur sur chaque écran, et vérifiez que l'overlay s'affiche sur l'écran du curseur
+- [ ] Linux Wayland : vérifiez que les boutons réduire, agrandir et fermer de la fenêtre fonctionnent
+- [ ] Linux : changez un réglage de l'icône de Murmure dans la barre système de votre bureau, redémarrez Murmure, et vérifiez que le réglage est conservé
 
 ## Signaler un bug
 
-Pas besoin d'ouvrir une issue GitHub, répondez simplement dans la [conversation d'annonce de la beta](https://github.com/Kieirra/murmure/discussions/499). Dites-nous ce qui a cassé et sur quel OS, c'est déjà suffisant.
+Pas besoin d'ouvrir une issue GitHub, répondez simplement dans la [conversation d'annonce de la beta](https://github.com/Kieirra/murmure/discussions/529). Dites-nous ce qui a cassé et sur quel OS, c'est déjà suffisant.
 
 Si vous le pouvez, ajoutez les étapes pour le reproduire et le fichier de log (activez le mode debug dans Réglages > Système, puis reproduisez le bug).
 
 Merci pour votre contribution !
 
-## Nouveautés de la 2.0
+## Nouveautés de la 2.1
 
-### Nouveau modèle de transcription
+### Nouveau
 
-- Murmure utilise maintenant Parakeet ultra, une version de Parakeet améliorée par Moondream, qui fait moins d'erreurs
-- Le modèle est l'export int8 de @thiswillbeyourgithub, qui utilise environ 380 Mo de RAM de moins que le précédent
+- Thème clair, et une option Système qui suit le thème de votre OS. Choisissez-le dans Paramètres > Système > **Thème**. L'overlay reste toujours sombre
+- Nouveau mode d'enregistrement **Hybride**, le nouveau défaut : maintenez le raccourci pour parler, ou appuyez brièvement pour enregistrer sans garder la touche enfoncée
+- Interface en allemand, espagnol, italien, portugais et polonais
+- **Envoi automatique après la dictée** : Murmure peut appuyer sur Entrée ou Ctrl+Entrée juste après l'insertion du texte
+- **Vérifier les mises à jour au lancement** peut être désactivé
+- L'overlay prévient quand le micro n'envoie que du silence
+- Mode Prompt : réglez le niveau de raisonnement envoyé à un serveur compatible OpenAI, merci à @DeLuke84
+- Les touches F21 à F24 peuvent être utilisées dans les raccourcis
 
-### Nouvelle interface
+### Corrections
 
-- Toutes les pages ont été redesignées, avec de nouveaux champs, onglets et boutons
-- Paramètres passe maintenant avant Extensions dans la barre latérale
-- La liste des premiers pas a été déplacée dans une carte en bas de la barre latérale
-- Chaque page d'extension a sa propre couleur, et son interrupteur d'activation est maintenant à côté du titre de la page
-- Dans Personnaliser > Dictionnaire, Importer, Exporter et Effacer sont maintenant des boutons visibles, et un mot supprimé peut être restauré avec **Annuler**
-- Personnaliser > Règles de formatage a deux onglets, **Règles générales** et **Règles personnalisées**
-- Linux Wayland : les étapes de configuration s'ouvrent maintenant dans une fenêtre sur la page d'accueil
+- La dernière syllabe n'est plus coupée à la fin d'une dictée
+- Annuler le Mode Prompt ou le Mode Commande arrête maintenant la requête, et son résultat n'est plus écrit après coup
+- Les règles intelligentes ne remplacent que des mots entiers, une règle ne modifie plus le milieu d'un mot plus long
+- Une transcription qui ne contient que de la ponctuation n'est plus collée
+- Le volume des apps dont le son s'est arrêté pendant la dictée est rétabli, ainsi que la bonne sortie audio sous Windows et macOS
+- Les boutons de l'overlay et les erreurs de micro sont traduits
+- Le Mode Vocal continue d'écouter après la sortie de veille, et son raccourci le garde bien désactivé
+- Les statistiques mensuelles repartent à zéro au mois calendaire
 
-### Résultat après la dictée
+### Windows
 
-- L'overlay peut rester affiché après une dictée, avec le texte et un bouton pour le copier. Choisissez quand dans Paramètres > Système > **Afficher le résultat après la dictée** (Désactivé, Commande, Commande et LLM, Toutes les dictées), et choisissez combien de temps il reste affiché
-- Passez la souris sur le résultat pour le garder à l'écran
+- Le murmure.exe installé par le setup.exe et le .msi est maintenant signé, il fonctionne donc avec le Contrôle intelligent des applications (Smart App Control)
+- Murmure prévient quand Windows bloque le collage dans une app lancée en administrateur, et garde le texte dans le presse-papiers
+- Les premiers mots ne sont plus perdus sur certains ordinateurs portables
+- Le menu du navigateur et les raccourcis de rechargement et d'impression sont bloqués
 
-### Insertion automatique
+### macOS
 
-- Nouvel interrupteur **Insertion automatique** dans Paramètres > Système, séparé de la méthode d'insertion. Quand il est désactivé, Murmure ne tape jamais le texte de lui-même. Le texte reste dans l'historique, et dans le presse-papiers si **Copier dans le presse-papiers** est activé
-- Le raccourci **Coller la dernière transcription** colle toujours, même quand l'insertion automatique est désactivée
-- Si vous utilisiez la méthode d'insertion « Aucune (collage manuel) », elle est convertie pour vous. L'insertion automatique est désactivée et vos autres réglages sont conservés
+- Copier et coller utilisent la bonne touche avec les dispositions Dvorak, Bépo et autres
+- L'overlay s'affiche sur l'écran du curseur avec les écrans Retina et externes
+- Meilleur effort pour garder le texte du mode d'insertion Direct dans le bon ordre
 
-### Mode Prompt et Mode Commande
+### Linux
 
-- LLM Connect s'appelle maintenant Mode Prompt
-- Le Mode Commande devient une extension à part, avec son propre modèle. Activez-le dans Extensions > Mode Commande
-- Sans sélection, une commande répond maintenant à votre question au lieu de la répéter
-
-### API locale
-
-- L'API locale n'est plus expérimentale. Elle a sa propre page dans Extensions > API locale
-- De nouveaux endpoints appliquent un prompt du Mode Prompt à la transcription et renvoient le texte final
-- Chaque endpoint a un bouton **Essayer** pour le tester avec un fichier WAV, sans écrire de code
+- Les boutons réduire, agrandir et fermer fonctionnent sous Wayland
+- L'overlay d'enregistrement est entièrement dessiné avec WebKitGTK 2.54 et plus récent
+- L'icône de la barre système a un identifiant stable, les bureaux retiennent donc ses réglages
 
 ### Divers
 
-- La suppression des sons d'hésitation (« euh », « um ») est maintenant optionnelle et désactivée par défaut, car elle supprimait aussi de vrais mots comme la préposition allemande « um ». Réactivez-la dans Personnaliser > Règles de formatage
-- Le menu de la barre système est traduit dans votre langue
-- Nouveau drapeau `--quit` en ligne de commande pour fermer Murmure
-- Les transcriptions ne contiennent plus de jeton `<unk>` parasite
-- macOS : cliquer sur l'icône du Dock rouvre la fenêtre
-- Linux : le volume d'un son lancé pendant une dictée, comme un nouvel onglet de navigateur, est bien rétabli à la fin
-- Les mises à jour téléchargées en `.deb` gardent la bonne extension de fichier
-- Plusieurs améliorations de sécurité
+- ONNX Runtime 1.31 sur toutes les plateformes, et dépendances mises à jour avec des correctifs de sécurité
+- Niveaux de log retravaillés
