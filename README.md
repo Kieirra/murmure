@@ -152,6 +152,8 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [ ] fix(settings): Do not overwrite the settings with the defaults when the settings file cannot be read https://github.com/Kieirra/murmure/issues/494
 - [ ] feat(updater): Opt-in setting to subscribe to beta (pre-release) updates
 - [ ] (under consideration) feat(draft): Draft Mode to review and edit a transcription before writing (medical use case)
+- [ ] fix(linux): Give each user their own recordings folder, so recording works for every user on a shared machine https://github.com/Kieirra/murmure/issues/531
+- [ ] (under consideration) feat(model): Lighter model to reduce the memory footprint https://github.com/Kieirra/murmure/issues/530
 
 ## Contributing
 
