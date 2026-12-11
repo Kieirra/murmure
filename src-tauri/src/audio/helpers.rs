@@ -7,6 +7,7 @@ use rubato::{
     calculate_cutoff, Async, FixedAsync, Resampler, SincInterpolationParameters,
     SincInterpolationType, WindowFunction,
 };
+use std::ffi::OsString;
 use std::fs::{File, OpenOptions};
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
@@ -36,11 +37,21 @@ pub fn build_input_with_buffer_fallback<S>(
     })
 }
 
+/// `XDG_RUNTIME_DIR` is private to the user, unlike `/tmp` which every user
+/// shares. The XDG spec says to ignore it when it is not an absolute path.
+fn recordings_base_dir(xdg_runtime_dir: Option<OsString>, temp_dir: PathBuf) -> PathBuf {
+    xdg_runtime_dir
+        .map(PathBuf::from)
+        .filter(|dir| dir.is_absolute())
+        .unwrap_or(temp_dir)
+}
+
 pub fn ensure_recordings_dir(app: &tauri::AppHandle) -> Result<PathBuf> {
-    let recordings = app
+    let temp_dir = app
         .path()
         .temp_dir()
-        .context("Failed to resolve temp dir")?
+        .context("Failed to resolve temp dir")?;
+    let recordings = recordings_base_dir(std::env::var_os("XDG_RUNTIME_DIR"), temp_dir)
         .join("murmure_recordings");
 
     if !recordings.exists() {
@@ -271,6 +282,25 @@ pub fn create_wav_writer(
 mod tests {
     use super::*;
     use std::f32::consts::PI;
+
+    #[test]
+    #[cfg(unix)]
+    fn recordings_base_dir_uses_xdg_runtime_dir_when_set() {
+        let base = recordings_base_dir(Some("/run/user/1001".into()), PathBuf::from("/tmp"));
+        assert_eq!(base, PathBuf::from("/run/user/1001"));
+    }
+
+    #[test]
+    fn recordings_base_dir_falls_back_when_xdg_runtime_dir_is_unset() {
+        let base = recordings_base_dir(None, PathBuf::from("/tmp"));
+        assert_eq!(base, PathBuf::from("/tmp"));
+    }
+
+    #[test]
+    fn recordings_base_dir_ignores_a_relative_xdg_runtime_dir() {
+        let base = recordings_base_dir(Some("run/user/1001".into()), PathBuf::from("/tmp"));
+        assert_eq!(base, PathBuf::from("/tmp"));
+    }
 
     fn sine(freq_hz: f32, sample_rate: usize, duration_s: f32) -> Vec<f32> {
         let n = (sample_rate as f32 * duration_s) as usize;
