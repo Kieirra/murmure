@@ -119,6 +119,10 @@ fn lib() -> Option<&'static LayerShellLib> {
     LIB.get_or_init(try_load).as_ref()
 }
 
+pub fn is_available() -> bool {
+    lib().is_some()
+}
+
 pub fn is_supported() -> bool {
     let Some(lib) = lib() else {
         return false;

@@ -5,9 +5,8 @@ pkgdesc="Privacy-first speech-to-text, running entirely on your machine"
 arch=('x86_64')
 url="https://github.com/Kieirra/murmure"
 license=('AGPL-3.0-or-later')
-depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'hicolor-icon-theme')
-optdepends=('wl-clipboard: Wayland clipboard support'
-            'gtk-layer-shell: Wayland overlay support')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'hicolor-icon-theme' 'gtk-layer-shell')
+optdepends=('wl-clipboard: Wayland clipboard support')
 conflicts=('murmure-bin')
 options=('!strip')
 install=murmure.install

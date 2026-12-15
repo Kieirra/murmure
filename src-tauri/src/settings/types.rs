@@ -133,7 +133,8 @@ impl Default for AppSettings {
                 #[cfg(target_os = "linux")]
                 {
                     if crate::utils::platform::is_wayland_session()
-                        && !crate::utils::platform::is_portal_reliable_desktop()
+                        && (!crate::utils::platform::is_portal_reliable_desktop()
+                            || !crate::overlay::layer_shell::is_available())
                     {
                         "hidden".to_string()
                     } else {

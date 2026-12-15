@@ -235,6 +235,7 @@ pub fn stop_recording(app: &AppHandle) -> Option<std::path::PathBuf> {
                 my_cancel,
                 digital_silence,
             );
+            crate::utils::memory::release_freed_memory();
             if cancelled {
                 return None;
             }
@@ -551,6 +552,7 @@ pub fn preload_engine(app: &AppHandle) -> Result<()> {
             .map_err(|e| anyhow::anyhow!("Failed to load model: {}", e))?;
 
         *engine = Some(new_engine);
+        crate::utils::memory::release_freed_memory();
         debug!("Model loaded and cached in memory");
     }
 

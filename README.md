@@ -146,6 +146,8 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [x] feat(prompt-mode): Set the reasoning effort sent to an OpenAI-compatible server, thanks to @DeLuke84 for the contribution https://github.com/Kieirra/murmure/issues/520
 - [x] fix(audio): Keep the microphone open a little after the end of the dictation so the last syllable is no longer cut
 - [x] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
+- [x] fix(linux): Give the memory freed after a transcription back to the system, to lower the memory footprint https://github.com/Kieirra/murmure/issues/530
+- [x] fix(linux): Install gtk-layer-shell with the Arch package and hide the overlay by default when it is missing, so the overlay no longer takes the focus on Wayland
 
 ### Backlog
 
@@ -154,6 +156,10 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [ ] (under consideration) feat(draft): Draft Mode to review and edit a transcription before writing (medical use case)
 - [ ] fix(linux): Give each user their own recordings folder, so recording works for every user on a shared machine https://github.com/Kieirra/murmure/issues/531
 - [ ] (under consideration) feat(model): Lighter model to reduce the memory footprint https://github.com/Kieirra/murmure/issues/530
+- [ ] feat(admin): Policy file that IT can deploy (for example by GPO) to set, lock and hide settings and features, with the same keys as the user settings file, the policy wins key by key https://github.com/Kieirra/murmure/discussions/193
+- [ ] feat(admin): Custom logo in the policy file, Murmure stays visible in the About page https://github.com/Kieirra/murmure/discussions/193
+- [ ] docs(admin): Deployment page for IT administrators (MSI, CLI import, policy file, Smart Speech Mic behind a reverse proxy), linked from murmure.app and this README
+- [ ] (contribution expected) feat(windows): Support the buttons of the Philips SpeechMike SMP3700 https://github.com/Kieirra/murmure/discussions/193
 
 ## Contributing
 
