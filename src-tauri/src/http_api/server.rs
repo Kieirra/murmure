@@ -259,6 +259,7 @@ where
         audio::preload_engine(&app).map_err(|e| format!("Model not available: {}", e))?;
         let result =
             job(&app, &temp.0, &cancelled).map_err(|e| format!("Transcription failed: {}", e))?;
+        crate::utils::memory::release_freed_memory();
         if result.is_none() {
             info!(
                 "HTTP API transcription {}: cancelled by client disconnect",

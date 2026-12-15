@@ -525,6 +525,7 @@ fn process_recording(
     };
 
     let _ = tx.try_send(trans_msg.to_json());
+    crate::utils::memory::release_freed_memory();
     let status = match llm_failed {
         true => "llm_error",
         false => status,
