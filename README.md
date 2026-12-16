@@ -116,39 +116,6 @@ See [CHANGELOG.md](./CHANGELOG.md).
 
 ## 🗺️ Roadmap
 
-- [x] fix(stats): Reset the monthly statistics on the calendar month instead of 30 day cycles from the first launch https://github.com/Kieirra/murmure/issues/505
-- [x] fix(voice-mode): The voice mode stops listening after the computer wakes from sleep and only comes back after turning it off and on https://github.com/Kieirra/murmure/issues/509
-- [x] feat(shortcuts): Support F21 to F24 keys in shortcuts https://github.com/Kieirra/murmure/issues/506
-- [x] fix(shortcuts): The voice mode toggle shortcut (ctrl+shift+0) does not keep the voice mode off, it turns back on by itself https://github.com/Kieirra/murmure/issues/512
-- [x] fix(llm): Cancelling the LLM prompt mode or the command mode only hides the overlay, the request keeps running, blocks new requests and still writes its result at the cursor
-- [x] fix(windows): Investigate why the first words are lost on some laptops, the overlay shows immediately but the recording seems to start with a delay
-- [x] fix(macos): Best effort to stop the Direct text insertion mode from writing parts of the sentence in the wrong order https://github.com/Kieirra/murmure/issues/508
-- [x] feat(logs): rework logs verbose level
-- [x] chore(deps): Update dependencies to fix security vulnerabilities
-- [x] fix(linux): Upgrade Tauri to 2.12 to fix the minimize, maximize and close buttons on Wayland https://github.com/Kieirra/murmure/issues/502
-- [x] chore(deps): Upgrade ONNX Runtime to 1.31 on every platform, macOS Intel included, so dependencies and Rust are no longer locked to old versions
-- [x] feat(theme): Add a light theme and a System option that follows the OS theme https://github.com/Kieirra/murmure/issues/348
-- [x] fix(linux): Keep the recording overlay fully drawn with WebKitGTK 2.54 and later
-- [x] fix(macos): Paste and copy with the right key on Dvorak, Bépo and other keyboard layouts
-- [x] fix(linux): Give the tray icon a stable ID so desktops remember its settings
-- [x] fix(overlay): Translate the cancel button and the microphone and partial transcription errors
-- [x] fix(transcription): Do not paste a transcription that only contains punctuation
-- [x] fix(windows): Block the browser menu on the overlay and the reload and print shortcuts in the main window
-- [x] fix(macos): Show the overlay on the screen of the cursor with Retina and external displays
-- [x] feat(updater): Setting to turn off the update check on launch
-- [x] feat(insertion): Optional Enter or Ctrl+Enter after the dictated text is inserted
-- [x] feat(shortcuts): Hybrid record mode, the new default, hold for push to talk, press briefly to toggle
-- [x] fix(formatting): Smart rules only replace whole words, a rule no longer changes the middle of a longer word
-- [x] feat(overlay): Warn when the microphone only sends silence
-- [x] feat(windows): Warn when Windows blocks the paste into an app running as administrator, and keep the text in the clipboard
-- [x] fix(audio): Restore the volume of apps whose sound stopped during the dictation, and restore the right output device on Windows and macOS
-- [x] feat(i18n): Interface in German, Spanish, Italian, Portuguese and Polish
-- [x] feat(prompt-mode): Set the reasoning effort sent to an OpenAI-compatible server, thanks to @DeLuke84 for the contribution https://github.com/Kieirra/murmure/issues/520
-- [x] fix(audio): Keep the microphone open a little after the end of the dictation so the last syllable is no longer cut
-- [x] fix(packaging): Sign the inner murmure.exe on Windows, not only the installers, so it runs under Smart App Control https://github.com/Kieirra/murmure/issues/428
-- [x] fix(linux): Give the memory freed after a transcription back to the system, to lower the memory footprint https://github.com/Kieirra/murmure/issues/530
-- [x] fix(linux): Install gtk-layer-shell with the Arch package and hide the overlay by default when it is missing, so the overlay no longer takes the focus on Wayland
-
 ### Backlog
 
 - [ ] fix(settings): Do not overwrite the settings with the defaults when the settings file cannot be read https://github.com/Kieirra/murmure/issues/494
