@@ -1,12 +1,12 @@
 # Problemes de transcription
 
-## Murmure transcrit dans la mauvaise langue
+## Mots errones ou mauvaise langue
 
-Le probleme le plus signale. Vous parlez francais mais Murmure transcrit en anglais.
+Certains mots sont faux, ou un passage sort dans une autre langue que celle que vous parlez.
 
 ### Pourquoi
 
-Parakeet detecte la langue automatiquement. Quand la qualite audio est mauvaise - bruit de fond, volume faible, mauvais micro - le modele tend a choisir l'anglais par defaut.
+Parakeet detecte la langue automatiquement a partir de l'audio. Avec un audio tres mauvais (bruit fort, volume tres faible, mauvais micro), tout modele ASR fait plus d'erreurs. Dans de rares cas, un passage peut sortir dans une autre langue.
 
 ### Diagnostic etape par etape
 
@@ -44,10 +44,6 @@ Le mode vocal s'arrete quand le volume descend sous le seuil de silence. Si le v
 
 **Solution** : Augmentez le volume du micro ou ajustez le delai de silence (defaut : 1,5 seconde).
 
-### Duree maximale
-
-Les enregistrements sont limites a **5 minutes**.
-
 ## Erreur de transcription : "ORT Error"
 
 | Variante                                               | Cause                             | Solution                              |
@@ -59,3 +55,5 @@ Les enregistrements sont limites a **5 minutes**.
 ## Qualite insuffisante pour certaines langues
 
 La precision de Parakeet varie. Le francais, l'anglais, l'allemand et le suedois ont la meilleure precision. Le grec et certaines langues plus petites ont une precision sensiblement inferieure.
+
+Il n'y a pas de selecteur de langue. La langue est detectee automatiquement. Le [Dictionnaire](../features/dictionary.md) aide pour les mots specifiques.

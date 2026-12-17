@@ -16,7 +16,7 @@
 
 === "MSI / EXE Installer"
 
-    1. Download the latest installer from the [official website](https://murmure.al1x-ai.com/)
+    1. Download the latest installer from the [official website](https://www.murmure.app/)
     2. Run `Murmure_x64.msi` (or `Murmure_x64-setup.exe`) and follow the setup wizard
 
     Alternatively, installers are available on the [GitHub Releases](https://github.com/Kieirra/murmure/releases) page.

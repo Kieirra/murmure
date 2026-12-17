@@ -1,12 +1,12 @@
 # Transcription Issues
 
-## Murmure Transcribes in the Wrong Language
+## Wrong Words or Wrong Language
 
-This is the most reported issue. You speak French (or another language), but Murmure transcribes in English.
+Some words are wrong, or a passage comes out in a language other than the one you speak.
 
 ### Why This Happens
 
-Parakeet detects the language automatically from audio characteristics. When the audio quality is poor - noisy background, low volume, bad microphone - the model tends to default to English.
+Parakeet detects the language automatically from the audio. With very poor audio (strong noise, very low volume, bad microphone), any ASR model makes more mistakes. In rare cases, a passage can come out in another language.
 
 ### Diagnostic Steps
 
@@ -45,10 +45,6 @@ Voice mode stops recording when the volume drops below the silence threshold. If
 
 **Fix**: Increase your microphone volume in your OS sound settings, or adjust the silence timeout in Voice Mode settings (default: 1.5 seconds).
 
-### Maximum Duration
-
-Recordings are limited to **5 minutes**. After 5 minutes, the recording automatically stops and transcription begins.
-
 ## Transcription Error: "ORT Error"
 
 This error from the ONNX Runtime can have several causes:
@@ -70,4 +66,4 @@ This error from the ONNX Runtime can have several causes:
 
 Parakeet's accuracy varies by language. French, English, German, and Swedish have the highest accuracy. Greek and some smaller languages have noticeably lower accuracy.
 
-There is currently no way to force a specific language or improve accuracy for lower-performing languages.
+There is no language selector. The language is detected automatically. The [Dictionary](../features/dictionary.md) helps with specific words.

@@ -1,6 +1,6 @@
 # CLI
 
-Murmure provides a command-line interface for two purposes: controlling the running instance via one-shot commands (useful for OS-level custom shortcuts), and importing configuration files for deployment or sharing.
+Murmure provides a command-line interface for three purposes: controlling the running instance via one-shot commands (useful for OS-level custom shortcuts), importing configuration files for deployment or sharing, and transcribing audio files.
 
 ## Control commands
 
@@ -128,3 +128,29 @@ murmure import colleague-settings.murmure --strategy merge
 - CLI operations are fast - they detect early and skip full app initialization
 - If Murmure is already running, the import triggers a hot-reload of settings
 - The import validates the file format and version before applying
+
+## Transcribe command
+
+`murmure transcribe` transcribes a WAV file, prints the text to stdout, and exits.
+
+### Usage
+
+```bash
+murmure transcribe <FILE> [OPTIONS]
+```
+
+| Argument | Description |
+| -------- | ----------- |
+| `<FILE>` | Path to the WAV file to transcribe |
+
+| Option | Description |
+| ------ | ----------- |
+| `-v`, `--verbose` | Print full logs to stderr (errors only by default) |
+| `--no-dictionary` | Disable boosting and fuzzy post-correction (baseline) |
+| `--dictionary-file <F>` | Load the dictionary from a file (one word per line) |
+
+### Example
+
+```bash
+murmure transcribe meeting-note.wav > meeting-note.txt
+```

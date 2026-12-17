@@ -46,7 +46,7 @@ On Linux X11, holding a shortcut in Push-to-talk mode may toggle recording on/of
 
 **Cause**: X11 sends repeated key events while a key is held down (auto-repeat).
 
-**Fix**: This is handled internally by a cooldown mechanism since version 1.9.0. If you still observe rapid toggling, check that you are running the latest version.
+**Fix**: This is handled internally by a cooldown mechanism. If you still observe rapid toggling, check that you are running the latest version.
 
 ## F13-F24 Keys Not Recognized
 

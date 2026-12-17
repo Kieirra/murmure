@@ -4,13 +4,13 @@
 
 === "Apple Silicon (M1/M2/M3/M4)"
 
-    1. Telechargez **Murmure_aarch64_darwin.dmg** depuis le [site officiel](https://murmure.al1x-ai.com/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
+    1. Telechargez **Murmure_aarch64_darwin.dmg** depuis le [site officiel](https://www.murmure.app/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
     2. Ouvrez le DMG et glissez Murmure dans votre dossier Applications
     3. Ouvrez Murmure depuis Applications
 
 === "Intel"
 
-    1. Telechargez **Murmure_x86_64_darwin.dmg** depuis le [site officiel](https://murmure.al1x-ai.com/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
+    1. Telechargez **Murmure_x86_64_darwin.dmg** depuis le [site officiel](https://www.murmure.app/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
     2. Ouvrez le DMG et glissez Murmure dans votre dossier Applications
     3. Ouvrez Murmure depuis Applications
 

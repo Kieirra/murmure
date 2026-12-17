@@ -6,7 +6,7 @@
 
 ## Pourquoi Murmure ?
 
-- **Vie privee** - Tout le traitement se fait localement. Aucune donnee ne quitte votre ordinateur.
+- **Vie privee** - La transcription tourne toujours sur votre appareil. L'audio ne le quitte jamais. Le texte ne le quitte que si vous connectez vous-meme Prompt Mode a un serveur distant.
 - **Zero telemetrie** - Aucun tracking, aucune analyse.
 - **Open Source** - Logiciel libre et gratuit (GNU AGPL v3).
 - **Multilingue** - Supporte 25 langues europeennes.
@@ -19,8 +19,9 @@ Bulgare, croate, tcheque, danois, neerlandais, anglais, estonien, finnois, franc
 ## Liens rapides
 
 - Installation : [Windows](getting-started/windows.md) / [macOS](getting-started/macos.md) / [Linux](getting-started/linux.md)
+- [A propos de Murmure](about.md) - Les faits essentiels
 - [Fonctionnalites](features/transcription.md) - Decouvrir toutes les fonctionnalites
 - [Depannage](troubleshooting/index.md) - Resoudre les problemes courants
 - [FAQ](faq.md) - Questions frequentes
 - [Depot GitHub](https://github.com/Kieirra/murmure)
-- [Site officiel](https://murmure.al1x-ai.com/)
+- [Site officiel](https://www.murmure.app/)

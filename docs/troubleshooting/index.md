@@ -1,10 +1,10 @@
 # Troubleshooting
 
-Find solutions to the most common issues. These pages are based on real user reports.
+Find solutions to common issues. These pages are based on real user reports.
 
-## Most Common Issues
+## Common Issues
 
-1. **[Transcription in the wrong language](transcription.md)** - Murmure transcribes in English when you speak French (or another language)
+1. **[Wrong words or wrong language](transcription.md)** - Transcription has mistakes, or a passage comes out in another language
 2. **[Text doesn't appear in my application](text-insertion.md)** - Transcription works but text is not inserted
 3. **[Shortcuts don't work](shortcuts.md)** - The recording shortcut has no effect
 4. **[Prompt Mode errors](llm-connect.md)** - Ollama 500 errors, slow responses, model issues
@@ -13,7 +13,7 @@ Find solutions to the most common issues. These pages are based on real user rep
 
 | Problem                      | Quick Fix                                                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------ |
-| Wrong language               | Check microphone quality, reduce noise                                               |
+| Wrong words or language      | Check microphone quality, reduce noise                                               |
 | Text not pasted              | Switch to Direct mode (Settings > System)                                            |
 | Shortcut conflict (macOS)    | Change shortcut to Ctrl+Option+M                                                     |
 | Shortcut not working (Linux) | See [Configure shortcuts on Linux](../configure-shortcuts-on-linux.md)               |

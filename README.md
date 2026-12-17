@@ -1,17 +1,17 @@
 # Murmure
 
-A privacy-first, open-source speech-to-text application that runs entirely on your machine, powered by a neural network via NVIDIA’s [Parakeet TDT 0.6B v3 model](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) for fast, local transcription. Murmure turns your voice into text with no internet connection and zero data collection, and supports 25 European languages.
+A free, open-source dictation app that runs entirely on your machine. Transcription is done by [Parakeet ultra](https://huggingface.co/moondream/parakeet-ultra), a fine-tuned version of NVIDIA [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (an ASR model). It runs on CPU, with no GPU, no internet, no account and no telemetry. 25 European languages are detected automatically. The optional Prompt Mode can post-process text with a local LLM (Ollama) or an OpenAI-compatible server you choose. Murmure is used by individuals, developers, companies and hospitals.
 
-Learn more on the [official website](https://murmure.al1x-ai.com/) | [Documentation](https://docs.murmure.app)
+Learn more on the [official website](https://www.murmure.app/) | [Documentation](https://docs.murmure.app) | [About Murmure](https://docs.murmure.app/about/)
 
 ![demo](public/murmure-demo.webp)
 
 ## Features
 
-- **Privacy First**: All processing happens locally on your device. No data ever leaves your computer.
+- **Privacy First**: Transcription always runs on your device. Audio never leaves it. Text only leaves it if you connect Prompt Mode to a remote server yourself.
 - **No Telemetry**: Zero tracking, zero analytics. Your data stays yours, always.
 - **Open Source**: Free and open source software. Inspect, modify, and contribute.
-- **Powered by [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)**: NVIDIA’s latest state-of-the-art speech recognition model runs entirely on-device for fast, low-latency transcription.
+- **Powered by [Parakeet ultra](https://huggingface.co/moondream/parakeet-ultra)**: a fine-tune of NVIDIA Parakeet TDT 0.6B v3, an ASR model that runs entirely on-device.
 - **Multilingual**: Supports 25 languages!
 
 <details>

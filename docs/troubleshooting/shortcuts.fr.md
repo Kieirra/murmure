@@ -36,7 +36,7 @@ Sous Linux X11, maintenir un raccourci en mode Push-to-talk peut basculer l'enre
 
 **Cause** : X11 envoie des evenements de repetition automatique tant que la touche est maintenue.
 
-**Solution** : Un mecanisme de cooldown interne gere ce cas depuis la version 1.9.0. Si le probleme persiste, verifiez que vous utilisez la derniere version.
+**Solution** : Un mecanisme de cooldown interne gere ce cas. Si le probleme persiste, verifiez que vous utilisez la derniere version.
 
 ## Touches F13-F24 non reconnues
 

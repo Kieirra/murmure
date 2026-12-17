@@ -14,7 +14,7 @@ All processing happens on your CPU - no GPU required, no internet connection nee
 
 ## Language Detection
 
-Parakeet automatically detects the language from the audio. There is currently no way to force a specific language.
+Parakeet automatically detects the language from the audio. There is no language selector.
 
 **Supported languages**: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish, Swedish, Russian, Ukrainian.
 
@@ -23,10 +23,8 @@ Parakeet automatically detects the language from the audio. There is currently n
 
 ## Recording Limits
 
-- **Maximum duration**: 5 minutes per recording
+- **Maximum duration**: None. Long dictations are split at natural pauses and transcribed piece by piece.
 - **Minimum duration**: Very short recordings (< 1 second) may fail or produce no output
-
-After 5 minutes, the recording automatically stops and transcription begins.
 
 ## Tips for Better Transcription
 
@@ -34,11 +32,10 @@ After 5 minutes, the recording automatically stops and transcription begins.
 
 The single biggest factor in transcription quality is your microphone. A poor microphone with background noise will lead to:
 
-- Wrong language detection (e.g., French speech transcribed as English)
 - Missing or garbled words
 - Low confidence transcriptions
 
-**Test your microphone**: Record yourself with another app (like Audacity or your OS voice recorder) and listen back. If it sounds noisy or muffled, Murmure will struggle too.
+**Test your microphone**: Record yourself with another app (like Audacity or your OS voice recorder) and listen back. If it sounds noisy or muffled, Murmure will struggle too. See [Transcription Troubleshooting](../troubleshooting/transcription.md) for a diagnostic guide.
 
 ### Best Practices
 
@@ -47,19 +44,6 @@ The single biggest factor in transcription quality is your microphone. A poor mi
 - Minimize background noise (close windows, mute other audio sources)
 - Use a dedicated microphone rather than your laptop's built-in one when possible
 - For long dictation, pause briefly between sentences
-
-### Why Does Murmure Transcribe in the Wrong Language?
-
-This is the most common issue reported. Parakeet detects language from audio characteristics. When audio quality is poor, it tends to default to English.
-
-**Solutions:**
-
-1. Check your microphone quality (test with another recording app)
-2. Make sure the correct microphone is selected in Settings > System
-3. Reduce background noise
-4. Increase your microphone volume in your OS sound settings
-
-See [Transcription Troubleshooting](../troubleshooting/transcription.md) for a detailed diagnostic guide.
 
 ## Recording Overlay
 

@@ -4,7 +4,7 @@
 
 ### Does Murmure need an internet connection?
 
-No. All transcription happens locally on your machine. No data is ever sent to any server.
+No. Transcription never needs internet. Only optional extensions you configure, such as Prompt Mode with a remote server, use the network.
 
 ### Does Murmure collect any data?
 
@@ -20,7 +20,7 @@ No. Murmure runs on CPU. A GPU is not required for transcription. However, if yo
 
 ### Can I force a specific language?
 
-Not yet. Parakeet auto-detects the language from the audio. A language selector is on the roadmap.
+No. The language is detected automatically from the audio.
 
 ### Is there a mobile app?
 
@@ -32,13 +32,13 @@ No, for the same reasons as mobile - browser sandboxing prevents clipboard and k
 
 ## Transcription
 
-### Why does Murmure transcribe in English when I speak French?
+### Murmure made mistakes in my transcription, what can I do?
 
-This is almost always a microphone quality issue. Poor audio, background noise, or low volume causes the model to default to English. See [Transcription Troubleshooting](troubleshooting/transcription.md) for a step-by-step fix.
+Microphone quality is the biggest factor. Poor audio, background noise, or low volume lead to more mistakes. See [Transcription Troubleshooting](troubleshooting/transcription.md) for a step-by-step guide.
 
 ### What is the maximum recording duration?
 
-5 minutes. After that, recording stops automatically and transcription begins.
+There is no limit. Long recordings are split at natural pauses and transcribed piece by piece.
 
 ### Can Murmure transcribe meetings or multiple speakers?
 
@@ -46,7 +46,7 @@ Meeting transcription with speaker diarization (identifying who said what) is no
 
 ### Can Murmure transcribe audio files?
 
-Yes, via the [Local API](features/api.md). Send a WAV file to the API endpoint and get the transcription back.
+Yes. Use `murmure transcribe file.wav` ([CLI](features/cli.md)) or the [Local API](features/api.md). Both take a WAV file and give you the text back.
 
 ## Installation
 
@@ -71,7 +71,7 @@ Delete the `settings.json` file at the path above and restart Murmure.
 
 ### Is Murmure available via Flatpak?
 
-Not currently. Flatpak sandboxing conflicts with global keyboard shortcuts. This may change with Wayland support in 1.9.0.
+Not currently. Flatpak sandboxing conflicts with global keyboard shortcuts.
 
 ## Features
 

@@ -2,9 +2,9 @@
 
 Solutions aux problemes les plus courants, basees sur les retours utilisateurs.
 
-## Problemes les plus frequents
+## Problemes frequents
 
-1. **[Transcription dans la mauvaise langue](transcription.md)** - Murmure transcrit en anglais au lieu du francais
+1. **[Mots errones ou mauvaise langue](transcription.md)** - La transcription contient des erreurs, ou un passage sort dans une autre langue
 2. **[Le texte n'apparait pas](text-insertion.md)** - La transcription fonctionne mais le texte n'est pas insere
 3. **[Les raccourcis ne fonctionnent pas](shortcuts.md)** - Le raccourci d'enregistrement n'a aucun effet
 4. **[Erreurs du Mode Prompt](llm-connect.md)** - Erreurs Ollama 500, reponses lentes
@@ -13,7 +13,7 @@ Solutions aux problemes les plus courants, basees sur les retours utilisateurs.
 
 | Probleme                      | Solution                                                                               |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
-| Mauvaise langue               | Verifier la qualite du micro, reduire le bruit                                         |
+| Mots errones ou langue        | Verifier la qualite du micro, reduire le bruit                                         |
 | Texte pas colle               | Passer en mode Direct (Parametres > Systeme)                                           |
 | Conflit raccourci (macOS)     | Changer pour Ctrl+Option+M                                                             |
 | Raccourci inactif (Linux)     | Voir [Configurer les raccourcis sous Linux](../configure-shortcuts-on-linux.fr.md)     |

@@ -21,7 +21,7 @@
 
 === "Paquet DEB"
 
-    1. Telechargez `Murmure_amd64.deb` depuis le [site officiel](https://murmure.al1x-ai.com/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
+    1. Telechargez `Murmure_amd64.deb` depuis le [site officiel](https://www.murmure.app/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
     2. Installez :
     ```bash
     sudo dpkg -i Murmure_amd64.deb
@@ -57,7 +57,7 @@
 
 === "AppImage"
 
-    1. Telechargez `Murmure_amd64.AppImage` depuis le [site officiel](https://murmure.al1x-ai.com/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
+    1. Telechargez `Murmure_amd64.AppImage` depuis le [site officiel](https://www.murmure.app/) (ou [GitHub Releases](https://github.com/Kieirra/murmure/releases))
     2. Rendez-le executable :
     ```bash
     chmod +x Murmure_amd64.AppImage

@@ -4,7 +4,7 @@
 
 ### Murmure a-t-il besoin d'internet ?
 
-Non. Toute la transcription se fait localement. Aucune donnee n'est envoyee a un serveur.
+Non. La transcription n'a jamais besoin d'internet. Seules les extensions optionnelles que vous configurez, comme Prompt Mode avec un serveur distant, utilisent le reseau.
 
 ### Murmure collecte-t-il des donnees ?
 
@@ -20,7 +20,7 @@ Non. Murmure tourne sur CPU. Un GPU n'est pas requis pour la transcription. En r
 
 ### Peut-on forcer une langue specifique ?
 
-Pas encore. Parakeet detecte automatiquement la langue. Un selecteur de langue est sur la roadmap.
+Non. La langue est detectee automatiquement a partir de l'audio.
 
 ### Existe-t-il une application mobile ?
 
@@ -32,13 +32,13 @@ Non, pour les memes raisons que le mobile - le sandboxing du navigateur empeche 
 
 ## Transcription
 
-### Pourquoi Murmure transcrit-il en anglais quand je parle francais ?
+### Murmure a fait des erreurs dans ma transcription, que faire ?
 
-C'est presque toujours un probleme de qualite du microphone. Voir [Depannage transcription](troubleshooting/transcription.md).
+La qualite du microphone est le facteur principal. Un mauvais audio, du bruit de fond ou un volume faible donnent plus d'erreurs. Voir [Depannage transcription](troubleshooting/transcription.md) pour un guide etape par etape.
 
 ### Quelle est la duree maximale d'enregistrement ?
 
-5 minutes. Au-dela, l'enregistrement s'arrete automatiquement.
+Il n'y a pas de limite. Les longs enregistrements sont decoupes aux pauses naturelles et transcrits morceau par morceau.
 
 ### Murmure peut-il transcrire des reunions ?
 
@@ -46,7 +46,7 @@ La transcription de reunions avec identification des locuteurs n'est pas support
 
 ### Murmure peut-il transcrire des fichiers audio ?
 
-Oui, via l'[API locale](features/api.md). Envoyez un fichier WAV a l'endpoint API.
+Oui. Utilisez `murmure transcribe file.wav` ([CLI](features/cli.md)) ou l'[API locale](features/api.md). Les deux prennent un fichier WAV et renvoient le texte.
 
 ## Installation
 
