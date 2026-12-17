@@ -123,6 +123,7 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [ ] (under consideration) feat(draft): Draft Mode to review and edit a transcription before writing (medical use case)
 - [ ] fix(linux): Give each user their own recordings folder, so recording works for every user on a shared machine https://github.com/Kieirra/murmure/issues/531
 - [ ] (under consideration) feat(model): Lighter model to reduce the memory footprint https://github.com/Kieirra/murmure/issues/530
+- [ ] fix(voice-mode): Lower the CPU use of the voice mode while it listens https://github.com/Kieirra/murmure/issues/512
 - [ ] feat(admin): Policy file that IT can deploy (for example by GPO) to set, lock and hide settings and features, with the same keys as the user settings file, the policy wins key by key https://github.com/Kieirra/murmure/discussions/193
 - [ ] feat(admin): Custom logo in the policy file, Murmure stays visible in the About page https://github.com/Kieirra/murmure/discussions/193
 - [ ] docs(admin): Deployment page for IT administrators (MSI, CLI import, policy file, Smart Speech Mic behind a reverse proxy), linked from murmure.app and this README
