@@ -125,10 +125,13 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [ ] (under consideration) feat(model): Lighter model to reduce the memory footprint https://github.com/Kieirra/murmure/issues/530
 - [ ] fix(voice-mode): Lower the CPU use of the voice mode while it listens https://github.com/Kieirra/murmure/issues/512
 - [ ] feat(admin): Policy file that IT can deploy (for example by GPO) to set, lock and hide settings and features, with the same keys as the user settings file, the policy wins key by key https://github.com/Kieirra/murmure/discussions/193
-- [ ] feat(admin): Custom logo in the policy file, Murmure stays visible in the About page https://github.com/Kieirra/murmure/discussions/193
+- [ ] feat(admin): Custom theme, colors and logo in the policy file, Murmure stays visible in the About page https://github.com/Kieirra/murmure/discussions/193
+- [ ] feat(admin): Turn off the updates from the policy file https://github.com/Kieirra/murmure/discussions/193
 - [ ] docs(admin): Deployment page for IT administrators (MSI, CLI import, policy file, Smart Speech Mic behind a reverse proxy), linked from murmure.app and this README
+- [ ] (under consideration) feat(windows): Ship the Microsoft Visual C++ Redistributable (MSVCP140.dll) with the installer https://github.com/Kieirra/murmure/discussions/193
 - [ ] chore(ci): Set up CodeRabbit to review pull requests (free for open source projects)
 - [ ] (contribution expected) feat(windows): Support the buttons of the Philips SpeechMike SMP3700 https://github.com/Kieirra/murmure/discussions/193
+- [ ] feat(stats): More reliable statistics (count the dictated words without the LLM output, same typing speed everywhere, monthly WPM reset) and a dedicated Statistics page https://github.com/Kieirra/murmure/issues/535
 
 ## Contributing
 
