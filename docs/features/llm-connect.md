@@ -63,6 +63,7 @@ Murmure supports any OpenAI-compatible API: LM Studio, Magnitude, llama.cpp, vLL
 - LM Studio: `http://localhost:1234/v1`
 - Magnitude: `http://127.0.0.1:10100/inference/v1`
 - llama.cpp (`llama-server`): `http://localhost:<port>/v1`. Use the port displayed by `llama-server` when it starts, as the default port depends on the version
+- Rapid-MLX (Apple Silicon Macs): `http://localhost:8000/v1`. Start the server with `rapid-mlx --no-telemetry serve qwen3.5-4b-4bit --port 8000` (`--no-telemetry` turns off the anonymous usage statistics Rapid-MLX sends by default)
 
 !!! note "Privacy"
     Murmure shows a privacy warning for this option only when the URL is not local or private (anything other than `localhost`, `127.0.0.1`, `10.x`, `192.168.x` or `172.16` to `172.31.x`). A local OpenAI-compatible server stays private.
