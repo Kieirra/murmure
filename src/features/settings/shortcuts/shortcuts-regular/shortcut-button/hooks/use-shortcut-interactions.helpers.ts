@@ -1,4 +1,5 @@
-const MODIFIER_ORDER = ['win', 'ctrl', 'alt', 'shift'];
+const MODIFIERS = ['ctrl', 'alt', 'shift'];
+const MODIFIER_ORDER = ['win', ...MODIFIERS.flatMap((key) => [key, `l${key}`, `r${key}`])];
 
 export const sortBindingKeys = (keys: string[]): string[] =>
     [...keys].sort((a, b) => {
@@ -10,11 +11,22 @@ export const sortBindingKeys = (keys: string[]): string[] =>
         return a.localeCompare(b);
     });
 
+// CLI imports may still use the Rust parser's aliases.
+const MODIFIER_ALIASES = new Map([
+    ['control', 'ctrl'],
+    ['menu', 'alt'],
+    ['meta', 'win'],
+    ['super', 'win'],
+    ['command', 'win'],
+    ['cmd', 'win'],
+]);
+
 export const normalizeBinding = (binding: string): string => {
     if (binding.length === 0) return '';
     const keys = binding
         .split('+')
         .map((key) => key.trim().toLowerCase())
+        .map((key) => MODIFIER_ALIASES.get(key) ?? key)
         .filter((key) => key.length > 0);
     return sortBindingKeys(keys).join('+');
 };
@@ -24,9 +36,22 @@ export interface ExistingShortcut {
     value: string;
 }
 
+const acceptsSide = (generic: string, side: string): boolean =>
+    MODIFIERS.includes(generic) && (side === `l${generic}` || side === `r${generic}`);
+
+const coversKeys = (keys: string[], other: string[]): boolean =>
+    keys.every((key) =>
+        other.some((candidate) => key === candidate || acceptsSide(key, candidate) || acceptsSide(candidate, key))
+    );
+
 export const findConflict = (binding: string, existingShortcuts: ExistingShortcut[]): string | null => {
     const normalized = normalizeBinding(binding);
     if (normalized.length === 0) return null;
-    const match = existingShortcuts.find((entry) => normalizeBinding(entry.value) === normalized);
+    const keys = normalized.split('+');
+    const match = existingShortcuts.find((entry) => {
+        const other = normalizeBinding(entry.value).split('+');
+        // A legacy modifier covers either side. Check both ways so extra keys still matter.
+        return coversKeys(keys, other) && coversKeys(other, keys);
+    });
     return match ? match.name : null;
 };

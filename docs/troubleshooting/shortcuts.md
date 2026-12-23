@@ -32,6 +32,10 @@ If the shortcut doesn't respond at all:
 
 ### On Windows
 
+New shortcuts distinguish left and right Alt, Ctrl and Shift. Existing shortcuts such as `Ctrl+Space` still accept either side. To use only Right Alt, record the shortcut again with that key.
+
+On some keyboard layouts Windows reports AltGr as Left Ctrl and Right Alt together. If you use AltGr for typing, choose another shortcut. If you import a Windows shortcut that specifies a side, record it again on macOS or Linux (X11). On Wayland, configure the shortcut in your desktop settings.
+
 If the shortcut doesn't work:
 
 1. Check if another application is using the same shortcut

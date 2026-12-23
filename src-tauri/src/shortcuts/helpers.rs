@@ -55,6 +55,14 @@ fn key_name_to_vk(name: &str) -> Option<i32> {
         "ctrl" | "control" => Some(0x11),
         "alt" | "menu" => Some(0x12),
         "shift" => Some(0x10),
+        // Keep the modifier when loading a Windows shortcut on another platform.
+        // Dropping it would turn, for example, ralt+x into plain x.
+        "lshift" => Some(0xA0),
+        "rshift" => Some(0xA1),
+        "lctrl" => Some(0xA2),
+        "rctrl" => Some(0xA3),
+        "lalt" => Some(0xA4),
+        "ralt" => Some(0xA5),
         "a" => Some(0x41),
         "b" => Some(0x42),
         "c" => Some(0x43),
@@ -193,6 +201,12 @@ pub(crate) fn vk_to_key_name(vk: i32) -> String {
         0x11 => "ctrl".to_string(),
         0x12 => "alt".to_string(),
         0x10 => "shift".to_string(),
+        0xA0 => "lshift".to_string(),
+        0xA1 => "rshift".to_string(),
+        0xA2 => "lctrl".to_string(),
+        0xA3 => "rctrl".to_string(),
+        0xA4 => "lalt".to_string(),
+        0xA5 => "ralt".to_string(),
         #[cfg(target_os = "macos")]
         VK_FN => "fn".to_string(),
         0x41..=0x5A => {
@@ -269,12 +283,35 @@ pub fn keys_to_string(keys: &[i32]) -> String {
         .join("+")
 }
 
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(test)]
 mod tests {
-    use super::{keys_to_string, parse_binding_keys, VK_FN};
+    use super::{keys_to_string, parse_binding_keys};
 
     #[test]
+    fn preserves_modifier_sides_and_legacy_bindings() {
+        for (name, vk) in [
+            ("lshift", 0xA0),
+            ("rshift", 0xA1),
+            ("lctrl", 0xA2),
+            ("rctrl", 0xA3),
+            ("lalt", 0xA4),
+            ("ralt", 0xA5),
+            ("shift", 0x10),
+            ("ctrl", 0x11),
+            ("alt", 0x12),
+        ] {
+            let binding = format!("{name}+space");
+            let keys = parse_binding_keys(&binding);
+            assert_eq!(keys, [vk, 0x20]);
+            assert_eq!(keys_to_string(&keys), binding);
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
     fn round_trips_the_fn_key() {
+        use super::VK_FN;
+
         assert_eq!(parse_binding_keys("fn"), vec![VK_FN]);
         assert_eq!(parse_binding_keys("globe"), vec![VK_FN]);
         assert_eq!(keys_to_string(&[VK_FN]), "fn");
