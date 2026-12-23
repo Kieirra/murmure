@@ -39,10 +39,8 @@ export interface ExistingShortcut {
 const acceptsSide = (generic: string, side: string): boolean =>
     MODIFIERS.includes(generic) && (side === `l${generic}` || side === `r${generic}`);
 
-const coversKeys = (keys: string[], other: string[]): boolean =>
-    keys.every((key) =>
-        other.some((candidate) => key === candidate || acceptsSide(key, candidate) || acceptsSide(candidate, key))
-    );
+const hasMatchingKey = (key: string, candidates: readonly string[]): boolean =>
+    candidates.some((candidate) => key === candidate || acceptsSide(key, candidate) || acceptsSide(candidate, key));
 
 export const findConflict = (binding: string, existingShortcuts: ExistingShortcut[]): string | null => {
     const normalized = normalizeBinding(binding);
@@ -51,7 +49,7 @@ export const findConflict = (binding: string, existingShortcuts: ExistingShortcu
     const match = existingShortcuts.find((entry) => {
         const other = normalizeBinding(entry.value).split('+');
         // A legacy modifier covers either side. Check both ways so extra keys still matter.
-        return coversKeys(keys, other) && coversKeys(other, keys);
+        return keys.every((key) => hasMatchingKey(key, other)) && other.every((key) => hasMatchingKey(key, keys));
     });
     return match ? match.name : null;
 };
