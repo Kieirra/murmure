@@ -13,6 +13,11 @@ on:
                     - windows
                     - macos
                     - macos-intel
+            sign:
+                description: 'Sign the Windows build, turn off for an unsigned test installer'
+                required: false
+                default: true
+                type: boolean
 jobs:
     linux:
         if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'linux' }}
@@ -23,6 +28,8 @@ jobs:
     windows:
         if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'windows' }}
         uses: ./.github/workflows/build-windows.yml
+        with:
+            sign: ${{ inputs.sign }}
         secrets:
             TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
             TAURI_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
