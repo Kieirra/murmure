@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { isWindows } from '@/utils/os';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { sortBindingKeys, findConflict, ExistingShortcut } from './use-shortcut-interactions.helpers';
@@ -29,6 +30,15 @@ const KEY_MAP: Record<string, string> = {
     ArrowRight: 'arrowright',
     Pause: 'pause',
     ScrollLock: 'scrolllock',
+};
+
+const WINDOWS_MODIFIER_CODES: Record<string, string> = {
+    ControlLeft: 'lctrl',
+    ControlRight: 'rctrl',
+    AltLeft: 'lalt',
+    AltRight: 'ralt',
+    ShiftLeft: 'lshift',
+    ShiftRight: 'rshift',
 };
 
 const NUMPAD_CODE_MAP: Record<string, string> = {
@@ -87,6 +97,7 @@ export const useShortcutInteractions = (
     existingShortcutsRef.current = existingShortcuts;
 
     const normalizeKey = (key: string, code: string): string => {
+        if (isWindows && WINDOWS_MODIFIER_CODES[code] != null) return WINDOWS_MODIFIER_CODES[code];
         if (KEY_MAP[key]) return KEY_MAP[key];
         // Numpad: use e.code to distinguish from row digits
         const numpadKey = NUMPAD_CODE_MAP[code];

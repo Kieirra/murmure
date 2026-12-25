@@ -24,6 +24,10 @@ Si un raccourci ne se déclenche pas :
 
 ### Sur Windows
 
+Les nouveaux raccourcis distinguent les touches Alt, Ctrl et Maj de gauche et de droite. Les raccourcis existants comme `Ctrl+Espace` fonctionnent toujours des deux côtés. Pour utiliser uniquement la touche Alt de droite, enregistrez à nouveau le raccourci avec cette touche.
+
+Sur certains claviers, Windows signale AltGr comme un appui simultané sur Ctrl gauche et Alt droite. Si vous utilisez AltGr pour saisir des caractères, choisissez un autre raccourci. Si vous importez un raccourci Windows qui précise un côté, enregistrez-le à nouveau sous macOS ou Linux (X11). Sous Wayland, configurez le raccourci dans les paramètres de votre environnement de bureau.
+
 1. Verifiez qu'aucune autre application n'utilise le meme raccourci
 2. Verifiez que votre antivirus (surtout Kaspersky) ne bloque pas l'ecouteur de raccourcis
 3. Essayez de lancer Murmure en administrateur (test temporaire uniquement)
