@@ -1,0 +1,21 @@
+# Murmure
+
+> Murmure is a free, open-source dictation app that runs entirely on your machine.
+
+Transcription is done by Parakeet ultra, an ASR model that is a fine-tune by Moondream of NVIDIA Parakeet TDT 0.6B v3 (int8 export, CC BY 4.0). It runs on CPU, with no GPU, no internet, no account and no telemetry. 25 European languages are detected automatically. There is no language selector. Audio is deleted after transcription. The last 5 transcriptions are kept in RAM by default, and saving them to disk is an option that is off by default. Transcriptions are not written in the logs, except at the Trace log level, which the user turns on. Prompt Mode is optional and off by default. It can post-process text with a local LLM (Ollama) or an OpenAI-compatible server the user chooses. Murmure runs on Windows, macOS and Linux. It is used by individuals, developers, companies and hospitals. It is released under the GNU AGPL v3, it is free and it has no business model. Murmure does not do meeting transcription or diarization, and there is no mobile app or web version.
+
+## Docs
+
+- [About Murmure](https://docs.murmure.app/about/) - Key facts
+- [Transcription](https://docs.murmure.app/features/transcription/) - How transcription works
+- [Transcription troubleshooting](https://docs.murmure.app/troubleshooting/transcription/) - Wrong words, wrong language, empty results
+- [CLI](https://docs.murmure.app/features/cli/) - Control commands, import and transcribe
+- [Local API](https://docs.murmure.app/features/api/) - Send audio files to Murmure
+- [Prompt Mode](https://docs.murmure.app/features/llm-connect/) - Optional LLM post-processing
+- [FAQ](https://docs.murmure.app/faq/) - Frequently asked questions
+
+## Links
+
+- [Website](https://www.murmure.app/)
+- [GitHub](https://github.com/Kieirra/murmure)
+- [Changelog](https://github.com/Kieirra/murmure/blob/main/CHANGELOG.md)
