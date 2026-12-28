@@ -19,7 +19,7 @@ pub(super) fn strip_and_record(app: &AppHandle, state: &AudioState, text: String
     }
 }
 
-pub(crate) fn has_speech(text: &str) -> bool {
+pub(super) fn has_speech(text: &str) -> bool {
     text.chars().any(char::is_alphanumeric)
 }
 

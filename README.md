@@ -116,12 +116,18 @@ See [CHANGELOG.md](./CHANGELOG.md).
 
 ## 🗺️ Roadmap
 
+- [x] fix(linux): Give each user their own recordings folder, so recording works for every user on a shared machine, thanks to @fb64 for the contribution https://github.com/Kieirra/murmure/issues/531
+- [x] fix(macos): Stop swallowing key up events, so keys no longer get stuck after a shortcut, thanks to @tomy137 for the contribution https://github.com/Kieirra/murmure/issues/536
+- [x] feat(shortcuts): Distinguish the left and right Alt, Ctrl and Shift keys on Windows, thanks to @ByteGath for the contribution https://github.com/Kieirra/murmure/issues/540
+- [x] fix(windows): Start on processors without AVX2 https://github.com/Kieirra/murmure/issues/539
+- [x] fix(linux): Larger and sharper tray icon on dark panels, thanks to @tomsquest for the contribution https://github.com/Kieirra/murmure/issues/542
+- [x] fix(transcription): Paste the result of a formatting rule even when it only contains punctuation https://github.com/Kieirra/murmure/issues/545
+
 ### Backlog
 
 - [ ] fix(settings): Do not overwrite the settings with the defaults when the settings file cannot be read https://github.com/Kieirra/murmure/issues/494
 - [ ] feat(updater): Opt-in setting to subscribe to beta (pre-release) updates
 - [ ] (under consideration) feat(draft): Draft Mode to review and edit a transcription before writing (medical use case)
-- [ ] fix(linux): Give each user their own recordings folder, so recording works for every user on a shared machine https://github.com/Kieirra/murmure/issues/531
 - [ ] (under consideration) feat(model): Lighter model to reduce the memory footprint https://github.com/Kieirra/murmure/issues/530
 - [ ] fix(voice-mode): Lower the CPU use of the voice mode while it listens https://github.com/Kieirra/murmure/issues/512
 - [ ] feat(admin): Policy file that IT can deploy (for example by GPO) to set, lock and hide settings and features, with the same keys as the user settings file, the policy wins key by key https://github.com/Kieirra/murmure/discussions/193

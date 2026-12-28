@@ -1,4 +1,4 @@
-use crate::audio::clean_recording::{has_speech, strip_and_record};
+use crate::audio::clean_recording::strip_and_record;
 use crate::audio::helpers::{cleanup_recordings, ensure_recordings_dir, generate_unique_wav_name};
 use crate::audio::recorder::AudioRecorder;
 use crate::audio::types::{
@@ -277,7 +277,7 @@ fn finalize_chunked_session(
             if paste_outcome == Some(PasteOutcome::Pasted) {
                 submit_after_paste(app, mode);
             }
-            let has_text = has_speech(&text);
+            let has_text = !text.trim().is_empty();
             let status = match (result.llm_error.is_some(), has_text) {
                 (true, _) => "llm_error",
                 (false, false) => "empty",
@@ -424,7 +424,7 @@ fn reset_recording_ui_delayed(app: &AppHandle, delay_ms: u64) {
 }
 
 pub fn write_transcription(app: &AppHandle, transcription: &str) -> Option<PasteOutcome> {
-    if !has_speech(transcription) {
+    if transcription.trim().is_empty() {
         debug!("Empty transcription, skipping paste");
         if let Err(e) = cleanup_recordings(app) {
             warn!("Failed to cleanup recordings: {}", e);

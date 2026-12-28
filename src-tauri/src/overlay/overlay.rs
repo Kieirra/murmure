@@ -468,7 +468,7 @@ fn result_panel_allows(setting: &str, mode: &str) -> bool {
 }
 
 pub fn should_show_result_panel(app: &AppHandle, mode: &str, text: &str) -> bool {
-    if !crate::audio::clean_recording::has_speech(text) {
+    if text.trim().is_empty() {
         return false;
     }
     let s = settings::load_settings(app);

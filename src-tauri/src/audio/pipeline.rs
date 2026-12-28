@@ -110,7 +110,7 @@ pub fn merge_all_chunks(
     if is_cancelled() {
         return Ok(None);
     }
-    if has_speech(&result.text) {
+    if !result.text.trim().is_empty() {
         // 8. Save stats & history
         save_stats_and_history(app, file_path, &result.text)?;
     }
@@ -123,15 +123,14 @@ fn post_process_chunks(
     mode: RecordingMode,
     is_cancelled: &dyn Fn() -> bool,
 ) -> Result<ProcessingResult> {
-    if !has_speech(&accumulated) {
+    // 5. Clean transcription (dedup repeats, optional hesitation removal)
+    let text = clean_accumulated(app, &accumulated);
+    if !has_speech(&text) {
         return Ok(ProcessingResult {
             text: String::new(),
             llm_error: None,
         });
     }
-
-    // 5. Clean transcription (dedup repeats, optional hesitation removal)
-    let text = clean_accumulated(app, &accumulated);
     // 6. LLM post-processing
     let (llm_text, llm_error) = apply_llm_processing_with_error(app, text, mode, is_cancelled)?;
     // 7. Apply formatting rules
