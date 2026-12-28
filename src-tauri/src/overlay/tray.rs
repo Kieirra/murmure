@@ -80,7 +80,7 @@ pub fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         Image::from_bytes(include_bytes!("../../icons/tray-recording-template.png"))?.to_owned();
     #[cfg(target_os = "linux")]
     let recording_image =
-        Image::from_bytes(include_bytes!("../../icons/tray-recording-white.png"))?.to_owned();
+        Image::from_bytes(include_bytes!("../../icons/tray-recording-white@2x.png"))?.to_owned();
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     let recording_image =
         Image::from_bytes(include_bytes!("../../icons/tray-recording.png"))?.to_owned();
@@ -88,7 +88,7 @@ pub fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(target_os = "macos")]
     let idle_image = Image::from_bytes(include_bytes!("../../icons/tray-template.png"))?.to_owned();
     #[cfg(target_os = "linux")]
-    let idle_image = Image::from_bytes(include_bytes!("../../icons/tray-white.png"))?.to_owned();
+    let idle_image = Image::from_bytes(include_bytes!("../../icons/tray-white@2x.png"))?.to_owned();
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     let idle_image = {
         let default_icon = app
