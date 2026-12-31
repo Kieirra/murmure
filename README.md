@@ -122,6 +122,9 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [x] fix(windows): Start on processors without AVX2 https://github.com/Kieirra/murmure/issues/539
 - [x] fix(linux): Larger and sharper tray icon on dark panels, thanks to @tomsquest for the contribution https://github.com/Kieirra/murmure/issues/542
 - [x] fix(transcription): Paste the result of a formatting rule even when it only contains punctuation https://github.com/Kieirra/murmure/issues/545
+- [x] fix(voice-mode): Lower the CPU use of the voice mode while it listens https://github.com/Kieirra/murmure/issues/512
+- [ ] feat(personalize): Search field in the dictionary and the formatting rules https://github.com/Kieirra/murmure/discussions/546
+- [ ] feat(voice-mode): Option to use the voice mode words only while dictating, without listening all the time https://github.com/Kieirra/murmure/discussions/547
 
 ### Backlog
 
@@ -129,7 +132,6 @@ See [CHANGELOG.md](./CHANGELOG.md).
 - [ ] feat(updater): Opt-in setting to subscribe to beta (pre-release) updates
 - [ ] (under consideration) feat(draft): Draft Mode to review and edit a transcription before writing (medical use case)
 - [ ] (under consideration) feat(model): Lighter model to reduce the memory footprint https://github.com/Kieirra/murmure/issues/530
-- [ ] fix(voice-mode): Lower the CPU use of the voice mode while it listens https://github.com/Kieirra/murmure/issues/512
 - [ ] feat(admin): Policy file that IT can deploy (for example by GPO) to set, lock and hide settings and features, with the same keys as the user settings file, the policy wins key by key https://github.com/Kieirra/murmure/discussions/193
 - [ ] feat(admin): Custom theme, colors and logo in the policy file, Murmure stays visible in the About page https://github.com/Kieirra/murmure/discussions/193
 - [ ] feat(admin): Turn off the updates from the policy file https://github.com/Kieirra/murmure/discussions/193
