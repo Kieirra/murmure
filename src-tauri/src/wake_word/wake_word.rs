@@ -29,6 +29,7 @@ const HEARTBEAT_INTERVAL_MS: u64 = 2000;
 const EARLY_CHECK_INTERVAL_MS: u64 = 300;
 /// Minimum buffer duration before the first early partial transcription check.
 const EARLY_CHECK_MIN_BUFFER_MS: u64 = 400;
+const STANDBY_DELAY_S: u64 = 300;
 const RETRY_FIRST_DELAY_MS: u64 = 1000;
 const RETRY_DELAY_MS: u64 = 5000;
 /// Interval between voice activity detection (VAD) checks.
@@ -41,6 +42,10 @@ fn retry_delay(failures: u32) -> std::time::Duration {
         0 | 1 => RETRY_FIRST_DELAY_MS,
         _ => RETRY_DELAY_MS,
     })
+}
+
+fn is_standby(idle: std::time::Duration) -> bool {
+    idle >= std::time::Duration::from_secs(STANDBY_DELAY_S)
 }
 
 /// Number of samples kept as overlap after a max-duration flush. Clamped so the
@@ -170,8 +175,16 @@ pub fn start_listener(app: &AppHandle) {
 
     let handle = std::thread::spawn(move || {
         let mut failures: u32 = 0;
+        let mut last_use = std::time::Instant::now();
         while !stop_signal.load(Ordering::SeqCst) {
-            let result = listener_loop(&app_handle, &entries, &stop_signal, &active, &mut failures);
+            let result = listener_loop(
+                &app_handle,
+                &entries,
+                &stop_signal,
+                &active,
+                &mut failures,
+                &mut last_use,
+            );
             active.store(false, Ordering::SeqCst);
             if stop_signal.load(Ordering::SeqCst) {
                 break;
@@ -344,6 +357,7 @@ fn listener_loop(
     stop_signal: &Arc<std::sync::atomic::AtomicBool>,
     active: &Arc<std::sync::atomic::AtomicBool>,
     failures: &mut u32,
+    last_use: &mut std::time::Instant,
 ) -> anyhow::Result<()> {
     let device = get_device(app, *failures)?;
     let config = device
@@ -363,6 +377,7 @@ fn listener_loop(
         compute_overlap_samples(MAX_SEGMENT_OVERLAP_MS, sample_rate, max_samples);
 
     let stream_error = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let standby = Arc::new(AtomicBool::new(is_standby(last_use.elapsed())));
 
     let base_config: cpal::StreamConfig = config.clone().into();
 
@@ -372,8 +387,13 @@ fn listener_loop(
     > {
         let sb = new_shared_buffer(max_samples);
         let sb_ret = sb.clone();
-        let mut vad_state =
-            VadState::new(max_samples, pre_buffer_capacity, max_overlap_samples, sb);
+        let mut vad_state = VadState::new(
+            max_samples,
+            pre_buffer_capacity,
+            max_overlap_samples,
+            sb,
+            standby.clone(),
+        );
         let tx_clone = tx.clone();
         let stop_clone = stop.clone();
         let se = stream_error.clone();
@@ -438,6 +458,14 @@ fn listener_loop(
             break;
         }
 
+        if app.state::<AudioState>().is_session_active() {
+            *last_use = std::time::Instant::now();
+        }
+        let in_standby = is_standby(last_use.elapsed());
+        if standby.swap(in_standby, Ordering::SeqCst) != in_standby {
+            debug!("Wake word listener standby: {}", in_standby);
+        }
+
         // Use a shorter timeout to allow periodic early checks
         match rx.recv_timeout(std::time::Duration::from_millis(50)) {
             Ok(AudioMessage::Segment(segment)) => {
@@ -482,7 +510,9 @@ fn listener_loop(
                 // Early partial transcription check: snapshot the in-progress
                 // buffer and transcribe it to detect the wake word sooner.
                 let snapshot = {
-                    if let Ok(shared) = shared_buffer.try_lock() {
+                    if in_standby {
+                        None
+                    } else if let Ok(shared) = shared_buffer.try_lock() {
                         if shared.speech_active && shared.buffer.len() >= min_early_samples {
                             Some(shared.buffer.clone())
                         } else {
@@ -575,6 +605,7 @@ struct VadState {
     last_check: std::time::Instant,
     last_heartbeat: std::time::Instant,
     shared_buffer: SharedBuffer,
+    standby: Arc<AtomicBool>,
 }
 
 impl VadState {
@@ -583,6 +614,7 @@ impl VadState {
         pre_buffer_capacity: usize,
         max_overlap_samples: usize,
         shared_buffer: SharedBuffer,
+        standby: Arc<AtomicBool>,
     ) -> Self {
         Self {
             buffer: Vec::with_capacity(max_samples),
@@ -599,6 +631,7 @@ impl VadState {
             last_check: std::time::Instant::now(),
             last_heartbeat: std::time::Instant::now(),
             shared_buffer,
+            standby,
         }
     }
 
@@ -733,7 +766,12 @@ fn process_audio_callback(
         if state.buffer.len() >= state.max_samples {
             let overlap = state.max_overlap_samples.min(state.buffer.len());
             let split_at = state.buffer.len() - overlap;
-            let segment: Vec<f32> = state.buffer.drain(..split_at).collect();
+            let segment = if state.standby.load(Ordering::SeqCst) {
+                state.buffer.clone()
+            } else {
+                state.buffer[..split_at].to_vec()
+            };
+            state.buffer.drain(..split_at);
             // Keep tail as overlap to avoid splitting wake words across segments
             state.sync_shared_buffer();
 
@@ -915,7 +953,42 @@ mod tests {
             TEST_SAMPLE_RATE * 400 / 1000,
             TEST_SAMPLE_RATE,
             new_shared_buffer(max_samples),
+            Arc::new(AtomicBool::new(false)),
         )
+    }
+
+    fn flush_at_max_duration(standby: bool) -> (Vec<f32>, Vec<f32>) {
+        let (tx, rx) = mpsc::channel::<AudioMessage>();
+        let mut state = test_vad_state();
+        state.standby.store(standby, Ordering::SeqCst);
+        calibrate_vad(&mut state, 0.0015);
+        start_weak_speech(&mut state, &tx);
+        state.buffer = (0..state.max_samples).map(|i| i as f32).collect();
+        process_vad_tick(&mut state, 0.013, &tx);
+        (receive_next_segment(&rx), state.buffer)
+    }
+
+    #[test]
+    fn standby_flush_sends_the_whole_buffer_and_keeps_the_overlap() {
+        let (segment, kept) = flush_at_max_duration(true);
+        assert_eq!(segment.len(), TEST_SAMPLE_RATE * 2);
+        assert_eq!(kept.len(), TEST_SAMPLE_RATE);
+        assert_eq!(segment[TEST_SAMPLE_RATE..], kept[..]);
+    }
+
+    #[test]
+    fn normal_flush_sends_only_the_audio_before_the_overlap() {
+        let (segment, kept) = flush_at_max_duration(false);
+        assert_eq!(segment.len(), TEST_SAMPLE_RATE);
+        assert_eq!(kept.len(), TEST_SAMPLE_RATE);
+        assert_eq!(segment[TEST_SAMPLE_RATE - 1] + 1.0, kept[0]);
+    }
+
+    #[test]
+    fn standby_starts_after_the_idle_delay() {
+        let delay = std::time::Duration::from_secs(STANDBY_DELAY_S);
+        assert!(!is_standby(delay - std::time::Duration::from_millis(1)));
+        assert!(is_standby(delay));
     }
 
     fn process_vad_tick(state: &mut VadState, rms: f32, tx: &mpsc::Sender<AudioMessage>) {

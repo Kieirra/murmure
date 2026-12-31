@@ -318,6 +318,7 @@ impl ParakeetModel {
         let environment = ORT_ENVIRONMENT.get_or_try_init(|| ort::init().build())?;
         let mut builder = Session::builder(environment)?
             .with_config_entry("session.log_severity_level", "3")?
+            .with_config_entry("session.intra_op.allow_spinning", "0")?
             .with_optimization_level(GraphOptimizationLevel::Level3)?
             .with_auto_device(AutoDevicePolicy::PreferCPU)?
             .with_execution_providers(providers)?
